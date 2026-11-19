@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wardrobe-teller</title>
+{% load static %}
+<link rel="stylesheet" href="{% static 'wardrobe/today.css' %}">
+</head>
+<body>
+<div class="app">
+  <header><span class="name">wardrobe-teller</span><span class="place">London</span></header>
+
+  {% if forecast %}
+  <main>
+    <p class="date">{{ day|date:"l j F" }}</p>
+    <p class="sky"><span class="word">{{ description }}</span><span class="temp">{{ temp_min }}&ndash;{{ temp_max }}&deg;C</span></p>
+    <ul class="facts">
+      <li>feels like {{ feels_min }}&ndash;{{ feels_max }}&deg;C</li>
+      <li class="wet">rain {{ rain_chance }}% &middot; {{ rain_mm }} mm</li>
+      <li>wind {{ wind }} km/h</li>
+    </ul>
+    <h1>Wear</h1>
+    <dl>
+      {% if coat %}
+      <div><dt>Coat</dt><dd>{{ coat }}</dd></div>
+      {% endif %}
+      <div><dt>Top</dt><dd>{{ top }}</dd></div>
+      <div><dt>Bottom</dt><dd>{{ bottom }}</dd></div>
+      <div><dt>Shoes</dt><dd>{{ shoes }}</dd></div>
+      {% if bring %}
+      <div><dt>Bring</dt><dd>{{ bring|join:" &middot; " }}</dd></div>
+      {% endif %}
+    </dl>
+    <p class="why">{{ why }}</p>
+  </main>
+  <footer>Weather data by Open-Meteo.com</footer>
+  {% else %}
+  <main>
+    <div class="missing">
+      <strong>No forecast right now</strong>
+      Couldn't get today's weather for London. Try again in a few minutes.
+    </div>
+  </main>
+  <footer>Weather data by Open-Meteo.com</footer>
+  {% endif %}
+</div>
+</body>
+</html>
