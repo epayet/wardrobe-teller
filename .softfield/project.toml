@@ -25,7 +25,7 @@ service = "web"
 # $SOFTFIELD_SHOTS_DATA, never the owner's, and never a call to the weather service (ADR 00 item 6).
 [shots]
 prepare = 'WARDROBE_DATA_DIR="$SOFTFIELD_SHOTS_DATA" uv run --frozen python manage.py migrate --noinput'
-serve = 'WARDROBE_DATA_DIR="$SOFTFIELD_SHOTS_DATA" uv run --frozen gunicorn wardrobe.wsgi --bind 127.0.0.1:{port}'
+serve = 'WARDROBE_DATA_DIR="$SOFTFIELD_SHOTS_DATA" WARDROBE_WEATHER_FILE=tests/fixtures/open_meteo_london.json uv run --frozen gunicorn wardrobe.wsgi --bind 127.0.0.1:{port}'
 
 [caps]
 max_attempts = 3

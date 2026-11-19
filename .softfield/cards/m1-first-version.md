@@ -25,14 +25,14 @@ The "simple at first" part of the seed: one page, opened on her phone, with toda
    @dataclass(frozen=True)
    class DayWeather:
        day: date
-       code: int            # WMO weather code
-       temp_min: float      # °C
+       code: int  # WMO weather code
+       temp_min: float  # °C
        temp_max: float
-       feels_min: float     # apparent temperature, °C
+       feels_min: float  # apparent temperature, °C
        feels_max: float
-       rain_mm: float       # precipitation_sum
-       rain_chance: int     # precipitation_probability_max, %
-       wind_max: float      # km/h
+       rain_mm: float  # precipitation_sum
+       rain_chance: int  # precipitation_probability_max, %
+       wind_max: float  # km/h
    ```
    `describe(code: int) -> str`, the weather in a word: 0 Clear, 1–3 Cloudy (1 "Mostly clear"), 45 and 48 Fog, 51–57 Drizzle, 61–67 Rain, 71–77 Snow, 80–82 Showers, 85–86 Snow showers, 95–99 Thunder; anything else "Mixed".
 2. **The saved forecast.** When the environment sets `WARDROBE_WEATHER_FILE`, `get_forecast()` reads that file (a saved Open-Meteo answer) instead of the web, with no cache. `tests/conftest.py` sets it for every test to `tests/fixtures/open_meteo_london.json` (the real answer of 2026-11-19), and `[shots]` `serve` sets it too, so neither ever calls the web.
@@ -40,11 +40,11 @@ The "simple at first" part of the seed: one page, opened on her phone, with toda
    ```python
    @dataclass(frozen=True)
    class Outfit:
-       coat: str | None   # None: no coat needed
+       coat: str | None  # None: no coat needed
        top: str
        bottom: str
        shoes: str
-       bring: list[str]   # in this order: umbrella or hood first, then the rest
+       bring: list[str]  # in this order: umbrella or hood first, then the rest
        why: str
    ```
    The rules, in plain code, no AI (ADR 00 item 3). The dressing temperature is `(feels_min + feels_max) / 2`:
