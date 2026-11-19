@@ -32,3 +32,12 @@ Replace the "is set up" placeholder at `/` with the page: today's London weather
 - all gates pass
 
 **No JavaScript, and nothing the view does may call the web itself: only `get_forecast()` does.**
+
+```yaml
+# --- runner ---
+result: done
+attempts: 1
+duration_s: 506
+gate_failures: []
+tokens: 683473
+```
