@@ -6,6 +6,8 @@ and the ``why`` description are all verified.
 
 from datetime import date
 
+import pytest
+
 from wardrobe.outfit import suggest
 from wardrobe.weather import DayWeather
 
@@ -100,6 +102,46 @@ class TestBandEdges:
         assert o.bottom == "Lined trousers, or a wool skirt with thick tights"
         assert o.shoes == "Warm boots"
         assert o.bring == ["Scarf", "Gloves", "Hat", "A layer you can take off"]
+
+
+@pytest.mark.parametrize(
+    ("dressing", "coat"),
+    [
+        (18.9, "Light jacket"),
+        (13.9, "Trench coat"),
+        (8.9, "Wool coat"),
+        (3.9, "Padded coat"),
+    ],
+)
+def test_just_under_a_band_edge_is_the_band_below(dressing: float, coat: str) -> None:
+    assert suggest(_day(feels_min=dressing, feels_max=dressing)).coat == coat
+
+
+@pytest.mark.parametrize(
+    ("rain_chance", "rain_mm", "bring"),
+    [
+        (50, 0.0, ["Umbrella"]),
+        (49, 0.0, ["A small umbrella, just in case"]),
+        (49, 0.9, ["A small umbrella, just in case"]),
+        (25, 0.0, ["A small umbrella, just in case"]),
+        (24, 0.0, []),
+        (0, 1.0, ["Umbrella"]),
+    ],
+)
+def test_rain_at_its_thresholds(rain_chance: int, rain_mm: float, bring: list[str]) -> None:
+    day = _day(feels_min=11.0, feels_max=11.0, rain_chance=rain_chance, rain_mm=rain_mm)
+    assert suggest(day).bring == bring
+
+
+def test_wind_just_under_40_keeps_the_umbrella() -> None:
+    day = _day(feels_min=11.0, feels_max=11.0, rain_chance=60, wind_max=39.9)
+    outfit = suggest(day)
+    assert outfit.bring == ["Umbrella"]
+    assert not outfit.why.endswith(" Windy too.")
+
+
+def test_why_with_one_temperature_says_it_once() -> None:
+    assert suggest(_day(feels_min=10.8, feels_max=11.2)).why == "Feels like 11°C."
 
 
 # ---------------------------------------------------------------------------
