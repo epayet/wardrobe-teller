@@ -1,4 +1,4 @@
-# Milestone M2: I want to to visualise the decision tree that led to…
+# Milestone M2: See how the outfit was chosen: the rules as a tree, today's path lit up
 
 > **State:** idea · **Area:** product
 > Planted by the owner on 2026-11-19.
