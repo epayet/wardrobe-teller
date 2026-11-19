@@ -39,3 +39,10 @@ Get London's forecast for today and tomorrow from Open-Meteo, in `wardrobe/weath
 - all gates pass
 
 **Test-first: write `tests/test_weather.py` before `wardrobe/weather.py`; no test may open a real connection.**
+
+```yaml
+# --- runner ---
+result: done
+agent: lead
+attempts: 1
+```
