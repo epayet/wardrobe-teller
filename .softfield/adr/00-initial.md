@@ -1,6 +1,6 @@
 # ADR 00: Initial decisions (wardrobe-teller)
 
-- **Status:** Proposed
+- **Status:** Accepted (by the owner, 2026-11-19)
 - **Date:** 2026-11-19
 - **Deciders:** project owner (accepts), Claude (drafts)
 - **Evidence:** the owner's idea, word for word in [`seed.md`](../seed.md), and the form on the Projects page (an app opened in a browser; "built with" left to the lead).
