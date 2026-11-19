@@ -26,3 +26,12 @@ Show the rain line in the weather facts in blue and bold only when rain is likel
 - `/?day=tomorrow` (Friday, 27 %, 0.1 mm) has the rain `<li>` without the `wet` class.
 - the listed `tests:` pass, and fail without the change
 - all gates pass
+
+```yaml
+# --- runner ---
+result: done
+attempts: 1
+duration_s: 183
+gate_failures: []
+tokens: 188998
+```
