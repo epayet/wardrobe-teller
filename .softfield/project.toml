@@ -3,19 +3,29 @@
 
 [project]
 name = "wardrobe-teller"
-description = ""                        # one line: what it is, for the Projects page
+description = "What to wear today in London, from the day's weather, learning what she likes."
 origin = "new"                     # "new" or "existing": set up by `softfield init`
 
 # What check-all and the gates run (ADR 30 item 3). The setup fills these in for the stack.
 [checks]
 test_dirs = ["tests"]
 test_workers = 0                        # pytest-xdist workers for the full suite; 0: one process
-mypy = []                               # mypy's targets; none skips it
-dependency_files = []                   # manifests and lockfiles a developer may not change
+mypy = ["wardrobe", "tests"]
+dependency_files = ["pyproject.toml", "uv.lock", ".python-version"]
 dependency_dirs = []                    # vendored code
 e2e = []                                # end-to-end test folders a review runs first; none skips them
 
-[checks.layouts]                        # test folder = [module folder, suffix]: one test file per module
+[checks.layouts]                        # one test file per module (ADR 00 item 4)
+"tests" = ["wardrobe", ".py"]
+
+[run]                                   # the Projects page's Run (ADR 46)
+service = "web"
+
+# The review's before and after pictures (ADR 40 item 2): a throwaway database in
+# $SOFTFIELD_SHOTS_DATA, never the owner's, and never a call to the weather service (ADR 00 item 6).
+[shots]
+prepare = 'WARDROBE_DATA_DIR="$SOFTFIELD_SHOTS_DATA" uv run --frozen python manage.py migrate --noinput'
+serve = 'WARDROBE_DATA_DIR="$SOFTFIELD_SHOTS_DATA" uv run --frozen gunicorn wardrobe.wsgi --bind 127.0.0.1:{port}'
 
 [caps]
 max_attempts = 3

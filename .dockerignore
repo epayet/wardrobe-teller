@@ -1,0 +1,11 @@
+# The owner's data never goes into the image.
+.data/
+.softfield/var/
+# Git, the local environment and the caches
+.git
+.venv
+**/__pycache__/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+BLOCKED.md

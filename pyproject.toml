@@ -1,0 +1,45 @@
+[project]
+name = "wardrobe-teller"
+version = "0.1.0"
+description = "What to wear today in London, from the day's weather."
+requires-python = ">=3.13"
+dependencies = [
+    "django>=6.1",
+    "gunicorn>=27.0",
+    "whitenoise>=6.12",
+]
+
+[dependency-groups]
+dev = [
+    "django-stubs>=6.1",
+    "mypy>=2.4",
+    "pytest>=9.2",
+    "pytest-django>=4.14",
+    "ruff>=0.17",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+strict = true
+plugins = ["mypy_django_plugin.main"]
+exclude = ["^wardrobe/migrations/"]
+
+[[tool.mypy.overrides]]
+module = ["wardrobe.migrations.*"]
+ignore_errors = true
+
+[tool.django-stubs]
+django_settings_module = "wardrobe.settings"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+DJANGO_SETTINGS_MODULE = "wardrobe.settings"

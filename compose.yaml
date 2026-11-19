@@ -1,0 +1,15 @@
+# wardrobe-teller: `docker compose up -d` builds, migrates, then serves.
+# Its data (the database, the secret key) lives in ./.data unless APP_DATA says otherwise.
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["sh", "-c", "python manage.py migrate --noinput && exec gunicorn wardrobe.wsgi --bind 0.0.0.0:8000 --workers 2"]
+    ports:
+      - "${APP_PORT:-8140}:8000"
+    volumes:
+      - "${APP_DATA:-./.data}:/data"
+    environment:
+      WARDROBE_DATA_DIR: /data
+    restart: unless-stopped

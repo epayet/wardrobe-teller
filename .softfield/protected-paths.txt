@@ -4,3 +4,19 @@
 
 # The factory's own files: tickets, cards, ADRs, settings, and these rules
 .softfield/**
+# Dependencies: added only by a ticket that says so
+pyproject.toml
+uv.lock
+.python-version
+# Settings: the database path, the secret key, the hosts (open on the home Wi-Fi, no login)
+# (security, privacy)
+wardrobe/settings.py
+# The models and their migrations: a bad migration can lose her likes and dislikes (data loss)
+wardrobe/models.py
+wardrobe/migrations/**
+# The weather fetch: the only code that calls the web, and the one host it may call (security)
+wardrobe/weather.py
+# The stack: it migrates the owner's data, mounts it and keeps it out of the image (data loss)
+Dockerfile
+compose.yaml
+.dockerignore

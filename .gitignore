@@ -1,0 +1,9 @@
+.softfield/var/
+BLOCKED.md
+.venv/
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+# The database and the secret key: the owner's likes and dislikes, never committed
+.data/
