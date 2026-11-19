@@ -8,7 +8,7 @@ from datetime import date
 
 import pytest
 
-from wardrobe.outfit import suggest
+from wardrobe.outfit import is_rain_likely, suggest
 from wardrobe.weather import DayWeather
 
 
@@ -131,6 +131,15 @@ def test_just_under_a_band_edge_is_the_band_below(dressing: float, coat: str) ->
 def test_rain_at_its_thresholds(rain_chance: int, rain_mm: float, bring: list[str]) -> None:
     day = _day(feels_min=11.0, feels_max=11.0, rain_chance=rain_chance, rain_mm=rain_mm)
     assert suggest(day).bring == bring
+
+
+@pytest.mark.parametrize(
+    ("rain_chance", "rain_mm", "likely"),
+    [(50, 0.0, True), (49, 0.9, False), (0, 1.0, True), (100, 7.4, True), (27, 0.1, False)],
+)
+def test_is_rain_likely_at_its_thresholds(rain_chance: int, rain_mm: float, likely: bool) -> None:
+    day = _day(feels_min=11.0, feels_max=11.0, rain_chance=rain_chance, rain_mm=rain_mm)
+    assert is_rain_likely(day) is likely
 
 
 def test_wind_just_under_40_keeps_the_umbrella() -> None:

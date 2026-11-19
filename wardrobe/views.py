@@ -1,7 +1,7 @@
 from django.http import HttpRequest, HttpResponse
 from django.template.response import TemplateResponse
 
-from wardrobe.outfit import suggest
+from wardrobe.outfit import is_rain_likely, suggest
 from wardrobe.weather import DayWeather, describe, get_forecast
 
 
@@ -41,7 +41,7 @@ def home(request: HttpRequest) -> HttpResponse:
             "feels_max": round(day.feels_max),
             "rain_chance": day.rain_chance,
             "rain_mm": day.rain_mm,
-            "rain_likely": day.rain_chance >= 50 or day.rain_mm >= 1.0,
+            "rain_likely": is_rain_likely(day),
             "wind": round(day.wind_max),
             "coat": outfit.coat,
             "top": outfit.top,

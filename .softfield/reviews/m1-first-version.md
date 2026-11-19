@@ -1,12 +1,12 @@
 # M1 review: Today's London weather and an outfit to wear for it
 
-**Status:** in review (round 1): one small fix queued, m1-05-rain-highlight
+**Status:** reviewed (round 2): ready for your sign-off
 
 ### 1. What changed
 - Opening the app now shows today's London weather (the date, a word like "Rain", the temperature, how it feels, rain and wind) and an outfit below it: coat, top, bottom, shoes, what to bring, and one line saying why.
 - A Today / Tomorrow switch at the top lets her choose the night before; when the forecast can't be had, the page says "No forecast right now" and suggests nothing.
 - The forecast comes from Open-Meteo, kept for an hour; the page credits it at the bottom.
-- Matches the mock-up, except that the rain figure is bold blue on Friday's 27 % too (being fixed, m1-05), and Friday's Bring puts the small umbrella before the scarf, as the card's rules order it (the mock-up had it after).
+- Matches the mock-up, including the rain figure in bold blue only when rain is likely (Thursday's 100 %, not Friday's 27 %), except that Friday's Bring puts the small umbrella before the scarf, as the card's rules order it (the mock-up had it after).
 
 ### 2. How to test it yourself
 1. Press Run on wardrobe-teller in the Projects page, then open the app on your phone on the home Wi-Fi.
@@ -36,6 +36,7 @@
   > When it's windy and rain is likely, make the coat itself a hooded raincoat instead of listing a raincoat to wear and another to bring.
 - **Factory:** the local model's own tests followed the ticket's examples (60 %, 30 %), not its thresholds (50 %, 25 %), and no checkpoint ran during this milestone to notice.
   > When a ticket's Done when has a threshold, the lead names both sides of it (50 % is likely, 49 % isn't) so the developer's tests catch an off-by-one.
+  > Make a gate flag any assertion a developer deletes from an existing test, so a fix ticket adds checks beside the old ones instead of swapping them out.
 
 ### 7. Left for later
 - On a wide screen the outfit card stretches across the whole window; she uses a phone, so it stays.
@@ -44,7 +45,8 @@
 
 ### 8. How the work went
 - All three developer tickets passed first time on the local model, at no Claude cost: a card with the exact strings, the rule table and a mock-up drawn from real data left little to guess.
-- The developer's tests covered the ticket's examples but not the exact edges; the review added 12 tests at 50/49 %, 25/24 %, 1.0/0.9 mm, wind 39.9 and just under each band.
+- The developer's tests covered the ticket's examples but not the exact edges; the review added tests at 50/49 %, 25/24 %, 1.0/0.9 mm, wind 39.9 and just under each band.
+- The rain-highlight fix passed first time but copied the "rain likely" rule into the view and swapped out an existing test check instead of adding beside it; the review shared the rule (`is_rain_likely`) and put the check back. A fix ticket should say "add to the existing tests, don't replace them".
 - The mock-up's Bring order disagreed with the card's own rule; the code followed the rule. Drawing the mock-up's outfits by those rules would avoid that.
 
 <!-- runner report -->

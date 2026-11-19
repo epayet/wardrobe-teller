@@ -52,6 +52,7 @@ def test_the_home_page_with_tomorrow_tab(client: Client) -> None:
     assert b"feels like 4&ndash;6&deg;C" in response.content
     assert b"rain 27% &middot; 0.1 mm</li>" in response.content
     assert b'<li class="wet">' not in response.content
+    assert b"Ankle boots" in response.content
     assert b"Scarf" in response.content
     assert b"umbrella" in response.content.lower()
     assert b"Tomorrow" in response.content

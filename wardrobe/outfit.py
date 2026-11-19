@@ -18,6 +18,11 @@ class Outfit:
     why: str
 
 
+def is_rain_likely(weather: DayWeather) -> bool:
+    """Rain is likely at a 50% chance or 1 mm (Decision 3)."""
+    return weather.rain_chance >= 50 or weather.rain_mm >= 1.0
+
+
 def suggest(weather: DayWeather) -> Outfit:
     """Pick a womenswear outfit for *weather* by plain rules."""
     dressing = (weather.feels_min + weather.feels_max) / 2
@@ -74,7 +79,7 @@ def suggest(weather: DayWeather) -> Outfit:
         )
 
     # --- rain rules ------------------------------------------------------
-    rain_likely = weather.rain_chance >= 50 or weather.rain_mm >= 1.0
+    rain_likely = is_rain_likely(weather)
     rain_possible = weather.rain_chance >= 25 and not rain_likely
     windy = weather.wind_max >= 40
 
