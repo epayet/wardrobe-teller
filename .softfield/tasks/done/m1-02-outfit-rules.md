@@ -30,3 +30,12 @@ Pick a womenswear outfit for a day's weather by plain rules: `suggest(weather) -
 - all gates pass
 
 **Nothing visible yet: no view or template uses `suggest()` in this ticket.**
+
+```yaml
+# --- runner ---
+result: done
+attempts: 1
+duration_s: 1792
+gate_failures: []
+tokens: 1756684
+```
