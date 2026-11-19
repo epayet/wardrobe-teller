@@ -33,3 +33,49 @@ def test_the_home_page_when_no_forecast(client: Client) -> None:
     )
     assert b"Wear" not in response.content
     assert b"Weather data by Open-Meteo.com" in response.content
+
+
+def test_the_home_page_with_day_param_else_shows_today(client: Client) -> None:
+    response = client.get("/?day=anything-else")
+    assert response.status_code == 200
+    assert b"Thursday 19 November" in response.content
+    assert b"Today" in response.content
+    assert b'href="/"' in response.content
+
+
+def test_the_home_page_with_tomorrow_tab(client: Client) -> None:
+    response = client.get("/?day=tomorrow")
+    assert response.status_code == 200
+    assert b"Friday 20 November" in response.content
+    assert b"Drizzle" in response.content
+    assert b"5&ndash;9&deg;C" in response.content
+    assert b"feels like 4&ndash;6&deg;C" in response.content
+    assert b"Ankle boots" in response.content
+    assert b"Scarf" in response.content
+    assert b"umbrella" in response.content.lower()
+    assert b"Tomorrow" in response.content
+    assert b"Today" in response.content
+
+
+def test_the_home_page_tomorrow_with_single_day_forecast(client: Client) -> None:
+    from datetime import date
+
+    from wardrobe.weather import DayWeather
+
+    one_day = [
+        DayWeather(
+            day=date(2026, 11, 19),
+            code=0,
+            temp_min=5.0,
+            temp_max=10.0,
+            feels_min=3.0,
+            feels_max=8.0,
+            rain_mm=0.0,
+            rain_chance=0,
+            wind_max=5.0,
+        )
+    ]
+    with patch("wardrobe.views.get_forecast", return_value=one_day):
+        response = client.get("/?day=tomorrow")
+    assert response.status_code == 200
+    assert b"No forecast right now" in response.content

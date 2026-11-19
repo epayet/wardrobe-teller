@@ -11,6 +11,11 @@
 <div class="app">
   <header><span class="name">wardrobe-teller</span><span class="place">London</span></header>
 
+  <nav class="tabs">
+    <a href="/" class="{% if active_tab == 'today' %}on{% endif %}">Today</a>
+    <a href="/?day=tomorrow" class="{% if active_tab == 'tomorrow' %}on{% endif %}">Tomorrow</a>
+  </nav>
+
   {% if forecast %}
   <main>
     <p class="date">{{ day|date:"l j F" }}</p>

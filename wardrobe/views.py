@@ -14,7 +14,19 @@ def home(request: HttpRequest) -> HttpResponse:
             "wardrobe/today.html",
             {"forecast": None},
         )
-    day: DayWeather = forecast[0]
+    day_index = 0
+    show_tomorrow = False
+    if request.GET.get("day") == "tomorrow":
+        if len(forecast) > 1:
+            day_index = 1
+            show_tomorrow = True
+        else:
+            return TemplateResponse(
+                request,
+                "wardrobe/today.html",
+                {"forecast": None},
+            )
+    day: DayWeather = forecast[day_index]
     outfit = suggest(day)
     return TemplateResponse(
         request,
@@ -36,5 +48,6 @@ def home(request: HttpRequest) -> HttpResponse:
             "shoes": outfit.shoes,
             "bring": outfit.bring,
             "why": outfit.why,
+            "active_tab": "tomorrow" if show_tomorrow else "today",
         },
     )

@@ -23,3 +23,6 @@ body { margin: 0; background: #e9e6e1; font: 14px/1.4 system-ui, -apple-system, 
 .app footer { padding: 0 20px 20px; font-size: 12px; color: var(--soft); }
 .app .missing { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px 16px; margin-top: 18px; }
 .app .missing strong { display: block; font-size: 18px; margin-bottom: 4px; }
+.app nav.tabs { display: flex; gap: 6px; padding: 6px 20px 0; }
+.app nav.tabs a { padding: 6px 14px; border-radius: 16px; color: var(--soft); text-decoration: none; font-size: 15px; border: 1px solid var(--line); }
+.app nav.tabs a.on { background: var(--ink); color: #fff; border-color: var(--ink); }
