@@ -30,3 +30,12 @@ Add Today and Tomorrow tabs to the page, so she can choose her clothes the night
 - all gates pass
 
 **Keep today's page exactly as m1-03 left it apart from the tabs.**
+
+```yaml
+# --- runner ---
+result: done
+attempts: 1
+duration_s: 363
+gate_failures: []
+tokens: 400431
+```
