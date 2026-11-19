@@ -1,4 +1,4 @@
-# Milestone M1: First version of wardrobe-teller
+# Milestone M1: Today's London weather and an outfit to wear for it
 
 > **State:** idea · **Area:** product
 > Started by the owner from the Projects page on 2026-11-19.
