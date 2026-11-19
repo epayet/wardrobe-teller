@@ -10,7 +10,7 @@ def test_the_home_page_shows_weather_and_outfit(client: Client) -> None:
     assert b"Rain" in response.content
     assert b"6&ndash;10&deg;C" in response.content
     assert b"feels like 4&ndash;9&deg;C" in response.content
-    assert b"rain 100% &middot; 7.4 mm" in response.content
+    assert b'class="wet">rain 100% &middot; 7.4 mm</li>' in response.content
     assert b"wind 12 km/h" in response.content
     assert b"Wear" in response.content
     assert b"Wool coat" in response.content
@@ -50,7 +50,8 @@ def test_the_home_page_with_tomorrow_tab(client: Client) -> None:
     assert b"Drizzle" in response.content
     assert b"5&ndash;9&deg;C" in response.content
     assert b"feels like 4&ndash;6&deg;C" in response.content
-    assert b"Ankle boots" in response.content
+    assert b"rain 27% &middot; 0.1 mm</li>" in response.content
+    assert b'<li class="wet">' not in response.content
     assert b"Scarf" in response.content
     assert b"umbrella" in response.content.lower()
     assert b"Tomorrow" in response.content

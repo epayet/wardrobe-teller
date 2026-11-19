@@ -22,7 +22,7 @@
     <p class="sky"><span class="word">{{ description }}</span><span class="temp">{{ temp_min }}&ndash;{{ temp_max }}&deg;C</span></p>
     <ul class="facts">
       <li>feels like {{ feels_min }}&ndash;{{ feels_max }}&deg;C</li>
-      <li class="wet">rain {{ rain_chance }}% &middot; {{ rain_mm }} mm</li>
+      <li{% if rain_likely %} class="wet"{% endif %}>rain {{ rain_chance }}% &middot; {{ rain_mm }} mm</li>
       <li>wind {{ wind }} km/h</li>
     </ul>
     <h1>Wear</h1>

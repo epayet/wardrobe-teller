@@ -41,6 +41,7 @@ def home(request: HttpRequest) -> HttpResponse:
             "feels_max": round(day.feels_max),
             "rain_chance": day.rain_chance,
             "rain_mm": day.rain_mm,
+            "rain_likely": day.rain_chance >= 50 or day.rain_mm >= 1.0,
             "wind": round(day.wind_max),
             "coat": outfit.coat,
             "top": outfit.top,
