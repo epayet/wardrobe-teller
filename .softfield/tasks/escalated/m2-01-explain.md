@@ -29,3 +29,12 @@ Add `explain(weather)` to `wardrobe/outfit.py`: the four questions the rules ask
 - all gates pass
 
 **`suggest()` must give exactly what it gives today: don't edit or delete any existing test in `tests/test_outfit.py`.**
+
+```yaml
+# --- runner ---
+result: escalated
+reason: gates failed 3x (last: protected-paths)
+attempts: 3
+tokens: 4224840
+logs: .softfield/var/runs/20261119-234150/m2-01-explain
+```
