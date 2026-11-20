@@ -38,6 +38,13 @@
       {% endif %}
     </dl>
     <p class="why">{{ why }}</p>
+    {% if why_path %}
+    <a class="howlink" href="/why{% if show_tomorrow %}?day=tomorrow{% endif %}">
+      <span class="chips">
+        {% for chip in why_path %}<span class="chip">{{ chip }}</span>{% endfor %}
+      </span>
+      How it was chosen &rarr;</a>
+    {% endif %}
   </main>
   <footer>Weather data by Open-Meteo.com</footer>
   {% else %}

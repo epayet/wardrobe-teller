@@ -81,3 +81,75 @@ def test_the_home_page_tomorrow_with_single_day_forecast(client: Client) -> None
         response = client.get("/?day=tomorrow")
     assert response.status_code == 200
     assert b"No forecast right now" in response.content
+
+
+def test_the_why_page_shows_how_outfit_was_chosen(client: Client) -> None:
+    response = client.get("/why")
+    assert response.status_code == 200
+    assert b"How it was chosen" in response.content
+    assert b"Thursday 19 November" in response.content
+    assert b"Cold" in response.content
+    assert b"Rain likely" in response.content
+    assert b"Calm" in response.content
+    assert b"Steady" in response.content
+    assert b"How warm does it feel?" in response.content
+    assert b"Will it rain?" in response.content
+    assert b"Is it windy?" in response.content
+    assert b"Will it warm up much?" in response.content
+    assert b"Hot" in response.content
+    assert b"Warm" in response.content
+    assert b"Mild" in response.content
+    assert b"Cool" in response.content
+    assert b"Freezing" in response.content
+    assert b"Shoes: Ankle boots \xe2\x86\x92 Waterproof boots" in response.content
+    assert b"Wool coat" in response.content
+    assert b"Umbrella &middot; Scarf" in response.content
+
+
+def test_the_why_page_untaken_answers_open(client: Client) -> None:
+    response = client.get("/why")
+    assert response.status_code == 200
+    assert b"Mild" in response.content
+    assert b"14 to 19" in response.content
+    assert b"Light jacket" in response.content
+    assert b"Wool coat" in response.content
+    assert b"Umbrella &middot; Scarf" in response.content
+
+
+def test_the_why_page_tomorrow(client: Client) -> None:
+    response = client.get("/why?day=tomorrow")
+    assert response.status_code == 200
+    assert b"Friday 20 November" in response.content
+    assert b"Rain possible" in response.content
+
+
+def test_why_page_tabs_and_back_link(client: Client) -> None:
+    response = client.get("/why?day=tomorrow")
+    assert response.status_code == 200
+    assert b'href="/why"' in response.content
+    assert b'href="/why?day=tomorrow"' in response.content
+    assert b'href="/?day=tomorrow"' in response.content
+
+
+def test_home_page_has_why_link(client: Client) -> None:
+    response = client.get("/")
+    assert response.status_code == 200
+    assert b'href="/why"' in response.content
+    assert b"Cold" in response.content
+    assert b"Rain likely" in response.content
+    assert b"Calm" in response.content
+    assert b"Steady" in response.content
+
+
+def test_home_page_tomorrow_why_link(client: Client) -> None:
+    response = client.get("/?day=tomorrow")
+    assert response.status_code == 200
+    assert b'href="/why?day=tomorrow"' in response.content
+
+
+def test_why_page_no_forecast(client: Client) -> None:
+    with patch("wardrobe.views.get_forecast", return_value=[]):
+        response = client.get("/why")
+    assert response.status_code == 200
+    assert b"No forecast right now" in response.content
+    assert b"Cold" not in response.content

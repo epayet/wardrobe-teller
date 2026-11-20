@@ -1,0 +1,110 @@
+/* Why page: how the outfit was chosen (ADR 00 item 8, m2-02). */
+
+.app .howlink {
+  display: inline-block; margin: 10px 2px 0; color: var(--accent);
+  font-size: 15px; text-decoration: none;
+}
+.app .howlink .chips {
+  display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px;
+}
+.app .back {
+  display: inline-block; color: var(--accent);
+  text-decoration: none; font-size: 15px; margin: 8px 0 0;
+}
+.app .title {
+  font-size: 26px; font-weight: 600; margin: 2px 0 0;
+}
+
+.app .path {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 4px; margin: 12px 0 4px;
+}
+.app .chip {
+  background: var(--accent); color: #fff;
+  font-size: 13px; padding: 3px 10px; border-radius: 12px;
+}
+.app .path .arrow {
+  color: var(--soft); font-size: 13px;
+}
+
+.app ol.tree {
+  list-style: none; margin: 16px 0 0; padding: 0; position: relative;
+}
+.app ol.tree > li {
+  position: relative; padding: 0 0 18px 30px;
+}
+.app ol.tree > li::before {
+  content: ""; position: absolute; left: 10px;
+  top: 22px; bottom: 0; width: 2px; background: var(--accent);
+}
+.app ol.tree > li:last-child::before {
+  display: none;
+}
+.app .dot {
+  position: absolute; left: 2px; top: 3px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--accent); color: #fff; font-size: 11px;
+  font-weight: 600; display: grid; place-items: center;
+}
+.app .q {
+  font-size: 17px; font-weight: 600; margin: 0;
+}
+.app .val {
+  color: var(--soft); font-size: 14px; margin: 0 0 8px;
+}
+.app ul.br {
+  list-style: none; margin: 0; padding: 0;
+  background: #fff; border: 1px solid var(--line);
+  border-radius: 14px; overflow: hidden;
+}
+.app ul.br > li {
+  border-top: 1px solid var(--line);
+}
+.app ul.br > li:first-child {
+  border-top: 0;
+}
+.app .taken {
+  background: #eef3f7; padding: 10px 12px;
+  border-left: 4px solid var(--accent);
+}
+.app .taken .lab {
+  font-weight: 600; color: var(--accent);
+}
+.app .taken .lab::before {
+  content: "\2713 ";
+}
+.app .taken .chg {
+  margin: 4px 0 0; font-size: 14px; color: var(--ink);
+}
+.app details > summary {
+  list-style: none; padding: 10px 12px; color: var(--soft);
+  cursor: pointer; display: flex; justify-content: space-between;
+  gap: 8px;
+}
+.app details > summary::-webkit-details-marker {
+  display: none;
+}
+.app details > summary::after {
+  content: "+"; color: var(--soft);
+}
+.app details[open] > summary::after {
+  content: "\2013";
+}
+.app details .eff {
+  padding: 0 12px 10px; font-size: 14px; color: var(--soft);
+}
+.app .lab small,
+.app summary small {
+  font-size: 13px; color: var(--soft); font-weight: 400;
+}
+.app .leaf .dot {
+  background: var(--ink);
+}
+
+/* Outfit section at end of tree: override dl padding. */
+.app main .outfit {
+  padding: 18px 10px 0;
+}
+.app main .outfit dl div {
+  padding: 12px 10px;
+}

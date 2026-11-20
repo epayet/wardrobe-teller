@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it was chosen - wardrobe-teller</title>
+{% load static %}
+<link rel="stylesheet" href="{% static 'wardrobe/today.css' %}">
+<link rel="stylesheet" href="{% static 'wardrobe/why.css' %}">
+</head>
+<body>
+<div class="app">
+  <header><span class="name">wardrobe-teller</span><span class="place">London</span></header>
+
+  <nav class="tabs">
+    <a href="/why"{% if not show_tomorrow %} class="on"{% endif %}>Today</a>
+    <a href="/why?day=tomorrow"{% if show_tomorrow %} class="on"{% endif %}>Tomorrow</a>
+  </nav>
+
+  <main>
+    <a class="back" href="{% if show_tomorrow %}/{% else %}/{% endif %}{% if show_tomorrow %}?day=tomorrow{% endif %}">&#8592; Back to the outfit</a>
+    <p class="date">{{ day|date:"l j F" }}</p>
+    <p class="title">How it was chosen</p>
+
+    <div class="path">
+      {% for step in steps %}
+        {% if forloop.counter0 > 0 %}<span class="arrow">&#8594;</span>{% endif %}
+        {% for branch in step.branches %}
+          {% if branch.taken %}<span class="chip">{{ branch.name }}</span>{% endif %}
+        {% endfor %}
+      {% endfor %}
+    </div>
+
+    <ol class="tree">
+      {% for step in steps %}
+      <li>
+        <span class="dot">{{ forloop.counter }}</span>
+        <p class="q">{{ step.question }}</p>
+        <p class="val">{{ step.reading }}</p>
+        <ul class="br">
+          {% for branch in step.branches %}
+          {% if branch.taken %}
+          <li class="taken">
+            <div class="lab">{{ branch.name }} <small>{{ branch.test }}</small></div>
+            <p class="chg">
+              {% if step.changes %}
+                {% for change in step.changes %}{{ change }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+              {% else %}
+                Nothing changes.
+              {% endif %}
+            </p>
+          </li>
+          {% else %}
+          <li><details><summary><span>{{ branch.name }} <small>{{ branch.test }}</small></span></summary><div class="eff">{{ branch.gives }}</div></details></li>
+          {% endif %}
+          {% endfor %}
+        </ul>
+      </li>
+      {% endfor %}
+      <li class="leaf">
+        <span class="dot">&#10003;</span>
+        <p class="q">So: wear</p>
+        <dl class="outfit">
+          {% if coat %}
+          <div><dt>Coat</dt><dd>{{ coat }}</dd></div>
+          {% endif %}
+          <div><dt>Top</dt><dd>{{ top }}</dd></div>
+          <div><dt>Bottom</dt><dd>{{ bottom }}</dd></div>
+          <div><dt>Shoes</dt><dd>{{ shoes }}</dd></div>
+          {% if bring %}
+          <div><dt>Bring</dt><dd>{{ bring|join:" &middot; " }}</dd></div>
+          {% endif %}
+        </dl>
+      </li>
+    </ol>
+  </main>
+  <footer>Weather data by Open-Meteo.com</footer>
+</div>
+</body>
+</html>
