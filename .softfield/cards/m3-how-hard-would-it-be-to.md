@@ -1,4 +1,4 @@
-# Milestone M3: How hard would it be to make a html and JavaScript only…
+# Milestone M3: A static HTML and JavaScript edition of the app, hosted on GitHub Pages
 
 > **State:** idea · **Area:** product
 > Planted by the owner on 2026-11-20.
