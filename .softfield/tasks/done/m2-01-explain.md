@@ -38,3 +38,9 @@ attempts: 3
 tokens: 4224840
 logs: .softfield/var/runs/20261119-234150/m2-01-explain
 ```
+
+```yaml
+# --- runner ---
+result: done
+finished_by: lead
+```
