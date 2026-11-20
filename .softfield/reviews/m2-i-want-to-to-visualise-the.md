@@ -1,5 +1,7 @@
 # M2 review: See how the outfit was chosen: the rules as a tree, today's path lit up
 
+- **Status:** done, signed off by the owner on 2026-11-20.
+
 **Status:** reviewed (round 1): ready for your sign-off
 
 ### 1. What changed

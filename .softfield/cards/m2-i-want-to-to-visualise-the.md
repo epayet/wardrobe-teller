@@ -1,6 +1,7 @@
 # Milestone M2: See how the outfit was chosen: the rules as a tree, today's path lit up
 
-> **State:** ready · **Area:** product
+> **State:** done · **Area:** product
+> **Status: done.** Signed off by the owner on 2026-11-20. Base: git tag `m2-i-want-to-to-visualise-the-start`. Report: [`.softfield/reviews/m2-i-want-to-to-visualise-the.md`](../reviews/m2-i-want-to-to-visualise-the.md).
 > Planted by the owner on 2026-11-19.
 
 ## Notes
