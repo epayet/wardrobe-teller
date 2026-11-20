@@ -18,7 +18,7 @@
   </nav>
 
   <main>
-    <a class="back" href="{% if show_tomorrow %}/{% else %}/{% endif %}{% if show_tomorrow %}?day=tomorrow{% endif %}">&#8592; Back to the outfit</a>
+    <a class="back" href="/{% if show_tomorrow %}?day=tomorrow{% endif %}">&#8592; Back to the outfit</a>
     <p class="date">{{ day|date:"l j F" }}</p>
     <p class="title">How it was chosen</p>
 
@@ -45,6 +45,8 @@
             <p class="chg">
               {% if step.changes %}
                 {% for change in step.changes %}{{ change }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+              {% elif forloop.parentloop.first %}
+                {{ branch.gives }}
               {% else %}
                 Nothing changes.
               {% endif %}
@@ -60,7 +62,7 @@
       <li class="leaf">
         <span class="dot">&#10003;</span>
         <p class="q">So: wear</p>
-        <dl class="outfit">
+        <dl>
           {% if coat %}
           <div><dt>Coat</dt><dd>{{ coat }}</dd></div>
           {% endif %}

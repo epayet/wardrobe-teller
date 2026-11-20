@@ -71,7 +71,7 @@
   font-weight: 600; color: var(--accent);
 }
 .app .taken .lab::before {
-  content: "\2713 ";
+  content: "\2713\00a0";
 }
 .app .taken .chg {
   margin: 4px 0 0; font-size: 14px; color: var(--ink);
@@ -99,12 +99,4 @@
 }
 .app .leaf .dot {
   background: var(--ink);
-}
-
-/* Outfit section at end of tree: override dl padding. */
-.app main .outfit {
-  padding: 18px 10px 0;
-}
-.app main .outfit dl div {
-  padding: 12px 10px;
 }

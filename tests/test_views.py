@@ -1,3 +1,4 @@
+import re
 from unittest.mock import patch
 
 from django.test import Client
@@ -145,6 +146,52 @@ def test_home_page_tomorrow_why_link(client: Client) -> None:
     response = client.get("/?day=tomorrow")
     assert response.status_code == 200
     assert b'href="/why?day=tomorrow"' in response.content
+
+
+def _taken(html: str) -> list[str]:
+    """Each taken answer's label and what it says, as the page shows them."""
+    found = re.findall(
+        r'<li class="taken">\s*<div class="lab">(.*?) <small>.*?<p class="chg">(.*?)</p>',
+        html,
+        re.S,
+    )
+    return [f"{name}: {' '.join(said.split())}" for name, said in found]
+
+
+def test_the_why_page_marks_todays_path_and_what_each_answer_did(client: Client) -> None:
+    html = client.get("/why").content.decode()
+    path = re.search(r'<div class="path">(.*?)</div>', html, re.S)
+    assert path is not None
+    assert re.findall(r'<span class="chip">(.*?)</span>', path.group(1)) == [
+        "Cold",
+        "Rain likely",
+        "Calm",
+        "Steady",
+    ]
+    assert _taken(html) == [
+        "Cold: Wool coat · Warm jumper over a long-sleeve top"
+        " · Trousers, or a wool skirt with thick tights · Ankle boots · Scarf",
+        "Rain likely: Shoes: Ankle boots → Waterproof boots<br>Bring: + Umbrella",
+        "Calm: Nothing changes.",
+        "Steady: Nothing changes.",
+    ]
+
+
+def test_the_why_page_opens_every_other_answer_without_javascript(client: Client) -> None:
+    html = client.get("/why").content.decode()
+    assert html.count("<details>") == 13 - 4
+    assert "<script" not in html
+    assert (
+        "<summary><span>Mild <small>14 to 19°C</small></span></summary>"
+        '<div class="eff">Light jacket · Long-sleeve top · Jeans or trousers'
+        " · Trainers or loafers</div>"
+    ) in html
+
+
+def test_the_home_page_link_is_styled(client: Client) -> None:
+    html = client.get("/").content.decode()
+    assert "wardrobe/why.css" in html
+    assert '<span class="chip">Cold</span><span class="chip">Rain likely</span>' in html
 
 
 def test_why_page_no_forecast(client: Client) -> None:
