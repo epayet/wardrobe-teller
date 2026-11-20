@@ -1,6 +1,7 @@
 # Milestone M1: Today's London weather and an outfit to wear for it
 
-> **State:** ready · **Area:** product · **Fast lane:** yes
+> **State:** done · **Area:** product
+> **Status: done.** Signed off by the owner on 2026-11-20. Base: git tag `m1-first-version-start`. Report: [`.softfield/reviews/m1-first-version.md`](../reviews/m1-first-version.md).
 > Started by the owner from the Projects page on 2026-11-19.
 
 ## Notes

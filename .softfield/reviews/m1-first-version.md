@@ -1,5 +1,7 @@
 # M1 review: Today's London weather and an outfit to wear for it
 
+- **Status:** done, signed off by the owner on 2026-11-20.
+
 **Status:** reviewed (round 2): ready for your sign-off
 
 ### 1. What changed
