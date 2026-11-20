@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M2 mock-up: how the outfit was chosen</title>
+<style>
+  /* The mock-up's own frame (as in .softfield/cards/m1-mockup/today-page.html) */
+  body { margin: 0; background: #e9e6e1; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #333; }
+  .bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; align-items: center; justify-content: center;
+         padding: 10px; background: #fff; border-bottom: 1px solid #ccc; flex-wrap: wrap; }
+  .bar button { font: inherit; padding: 6px 14px; border: 1px solid #999; background: #fff; border-radius: 16px; cursor: pointer; }
+  .bar button.on { background: #333; color: #fff; border-color: #333; }
+  .bar .sep { width: 1px; height: 22px; background: #ccc; margin: 0 4px; }
+  .stage { display: flex; gap: 24px; justify-content: center; padding: 16px; align-items: flex-start; }
+  .col h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #666; margin: 0 0 6px; }
+  .phone { width: 375px; height: 760px; background: #fff; border: 1px solid #bbb; border-radius: 18px; overflow: auto; position: relative; }
+  @media (max-width: 820px) {
+    .stage { padding: 8px; }
+    .col { display: none; }
+    .col.shown { display: block; }
+    .phone { width: calc(100vw - 20px); max-width: 375px; }
+  }
+  @media (min-width: 821px) { .viewbtn, .sep.view { display: none; } }
+
+  /* Today and Proposed share the live page's look: wardrobe/static/wardrobe/today.css, copied as it is */
+  .app { --ink: #2b2a28; --soft: #6f6a63; --line: #e6e1d9; --paper: #faf8f4; --accent: #3d6b8c; --rain: #4f7fa3;
+         background: var(--paper); color: var(--ink); min-height: 100%; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .app header { display: flex; justify-content: space-between; align-items: baseline; padding: 18px 20px 6px; }
+  .app .name { font-weight: 600; letter-spacing: .01em; }
+  .app .place { color: var(--soft); font-size: 14px; }
+  .app main { padding: 10px 20px 20px; }
+  .app .date { color: var(--soft); font-size: 15px; margin: 8px 0 2px; }
+  .app .sky { display: flex; align-items: baseline; gap: 12px; margin: 0; }
+  .app .sky .word { font-size: 30px; font-weight: 600; }
+  .app .sky .temp { font-size: 22px; color: var(--soft); }
+  .app .facts { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; color: var(--soft); }
+  .app .facts .wet { color: var(--rain); font-weight: 600; }
+  .app h1 { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--soft); margin: 22px 0 8px; font-weight: 600; }
+  .app dl { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+  .app dl div { display: grid; grid-template-columns: 74px 1fr; gap: 10px; padding: 12px 14px; border-top: 1px solid var(--line); }
+  .app dl div:first-child { border-top: 0; }
+  .app dt { color: var(--soft); font-size: 14px; padding-top: 1px; }
+  .app dd { margin: 0; font-size: 17px; }
+  .app .why { margin: 12px 2px 0; color: var(--soft); font-size: 15px; }
+  .app footer { padding: 0 20px 20px; font-size: 12px; color: var(--soft); }
+  .app nav.tabs { display: flex; gap: 6px; padding: 6px 20px 0; }
+  .app nav.tabs a { padding: 6px 14px; border-radius: 16px; color: var(--soft); text-decoration: none; font-size: 15px; border: 1px solid var(--line); }
+  .app nav.tabs a.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  /* Proposed: new, for wardrobe/static/wardrobe/why.css. Same calm palette, one accent for today's path. */
+  .app .howlink { display: inline-block; margin: 10px 2px 0; color: var(--accent); font-size: 15px; text-decoration: none; }
+  .app .howlink .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+  .app .back { display: inline-block; color: var(--accent); text-decoration: none; font-size: 15px; margin: 8px 0 0; }
+  .app .title { font-size: 26px; font-weight: 600; margin: 2px 0 0; }
+
+  .app .path { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 12px 0 4px; }
+  .app .chip { background: var(--accent); color: #fff; font-size: 13px; padding: 3px 10px; border-radius: 12px; }
+  .app .path .arrow { color: var(--soft); font-size: 13px; }
+
+  .app ol.tree { list-style: none; margin: 16px 0 0; padding: 0; position: relative; }
+  .app ol.tree > li { position: relative; padding: 0 0 18px 30px; }
+  .app ol.tree > li::before { content: ""; position: absolute; left: 10px; top: 22px; bottom: 0; width: 2px; background: var(--accent); }
+  .app ol.tree > li:last-child::before { display: none; }
+  .app .dot { position: absolute; left: 2px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent);
+              color: #fff; font-size: 11px; font-weight: 600; display: grid; place-items: center; }
+  .app .q { font-size: 17px; font-weight: 600; margin: 0; }
+  .app .val { color: var(--soft); font-size: 14px; margin: 0 0 8px; }
+  .app ul.br { list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .app ul.br > li { border-top: 1px solid var(--line); }
+  .app ul.br > li:first-child { border-top: 0; }
+  .app .taken { background: #eef3f7; padding: 10px 12px; border-left: 4px solid var(--accent); }
+  .app .taken .lab { font-weight: 600; color: var(--accent); }
+  .app .taken .lab::before { content: "✓ "; }
+  .app .taken .chg { margin: 4px 0 0; font-size: 14px; color: var(--ink); }
+  .app details > summary { list-style: none; padding: 10px 12px; color: var(--soft); cursor: pointer; display: flex; justify-content: space-between; gap: 8px; }
+  .app details > summary::-webkit-details-marker { display: none; }
+  .app details > summary::after { content: "+"; color: var(--soft); }
+  .app details[open] > summary::after { content: "–"; }
+  .app details .eff { padding: 0 12px 10px; font-size: 14px; color: var(--soft); }
+  .app .lab small, .app summary small { font-size: 13px; color: var(--soft); font-weight: 400; }
+  .app .leaf .dot { background: var(--ink); }
+
+  /* The marks: what M2 adds, and which ticket builds it */
+  .mark { outline: 2px dashed #d9822b; outline-offset: 3px; position: relative; border-radius: 6px; }
+  .note { position: absolute; right: -2px; top: -12px; background: #d9822b; color: #fff; font: 600 11px/1 system-ui, sans-serif;
+          padding: 3px 6px; border-radius: 8px; white-space: nowrap; z-index: 2; }
+  .nomarks .mark { outline: none; } .nomarks .note { display: none; }
+  .state { display: none; } .state.shown { display: block; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button class="viewbtn" data-view="today">Today</button>
+  <button class="viewbtn on" data-view="proposed">Proposed</button>
+  <span class="sep view"></span>
+  <button class="statebtn on" data-state="thu">/why · Thu 19 Nov</button>
+  <button class="statebtn" data-state="browse">Browsing other branches</button>
+  <button class="statebtn" data-state="fri">/why?day=tomorrow</button>
+  <button class="statebtn" data-state="home">/ with its link</button>
+  <span class="sep"></span>
+  <button id="marks" class="on">Marks</button>
+</div>
+
+<div class="stage">
+  <!-- Today: the live page at / (wardrobe/templates/wardrobe/today.html), on the saved forecast of 2026-11-19. /why doesn't exist yet. -->
+  <section class="col today">
+    <h2>Today: <code>/</code> (no <code>/why</code> yet)</h2>
+    <div class="phone"><div class="app">
+      <header><span class="name">wardrobe-teller</span><span class="place">London</span></header>
+      <nav class="tabs"><a class="on">Today</a><a>Tomorrow</a></nav>
+      <main>
+        <p class="date">Thursday 19 November</p>
+        <p class="sky"><span class="word">Rain</span><span class="temp">6–10°C</span></p>
+        <ul class="facts"><li>feels like 4–9°C</li><li class="wet">rain 100% · 7.4 mm</li><li>wind 12 km/h</li></ul>
+        <h1>Wear</h1>
+        <dl>
+          <div><dt>Coat</dt><dd>Wool coat</dd></div>
+          <div><dt>Top</dt><dd>Warm jumper over a long-sleeve top</dd></div>
+          <div><dt>Bottom</dt><dd>Trousers, or a wool skirt with thick tights</dd></div>
+          <div><dt>Shoes</dt><dd>Waterproof boots</dd></div>
+          <div><dt>Bring</dt><dd>Umbrella · Scarf</dd></div>
+        </dl>
+        <p class="why">Feels like 4 to 9°C, and rain is likely.</p>
+      </main>
+      <footer>Weather data by Open-Meteo.com</footer>
+    </div></div>
+  </section>
+
+  <section class="col proposed shown">
+    <h2>Proposed</h2>
+    <div class="phone" id="proposed"><div class="app">
+      <header><span class="name">wardrobe-teller</span><span class="place">London</span></header>
+
+      <!-- /why, Thursday 19 November: feels 4.2 to 8.7 → 6.5°C cold; 100% and 7.4 mm → rain likely; 11.9 km/h calm; 4.5° steady -->
+      <div class="state shown" data-state="thu">
+        <nav class="tabs"><a class="on">Today</a><a>Tomorrow</a></nav>
+        <main>
+          <a class="back">← Back to the outfit</a>
+          <p class="date">Thursday 19 November</p>
+          <p class="title">How it was chosen</p>
+          <div class="path mark"><span class="note">1 · today's path, m2-02</span>
+            <span class="chip">Cold</span><span class="arrow">→</span><span class="chip">Rain likely</span><span class="arrow">→</span><span class="chip">Calm</span><span class="arrow">→</span><span class="chip">Steady</span>
+          </div>
+          <ol class="tree">
+            <li class="mark"><span class="note">2 · each question, every answer, m2-01 + m2-02</span>
+              <span class="dot">1</span>
+              <p class="q">How warm does it feel?</p>
+              <p class="val">6.5°C, halfway between feels like 4 and 9°C</p>
+              <ul class="br">
+                <li><details><summary><span>Hot <small>24°C and above</small></span></summary><div class="eff">Light top or vest · Summer dress, or linen trousers · Sandals</div></details></li>
+                <li><details><summary><span>Warm <small>19 to 24°C</small></span></summary><div class="eff">T-shirt or blouse · Skirt, or light trousers · Trainers or flats</div></details></li>
+                <li><details><summary><span>Mild <small>14 to 19°C</small></span></summary><div class="eff">Light jacket · Long-sleeve top · Jeans or trousers · Trainers or loafers</div></details></li>
+                <li><details><summary><span>Cool <small>9 to 14°C</small></span></summary><div class="eff">Trench coat · Knit jumper · Jeans or trousers · Ankle boots</div></details></li>
+                <li class="taken mark"><span class="note">3 · today's answer, m2-02</span>
+                  <div class="lab">Cold <small>4 to 9°C</small></div>
+                  <p class="chg">Wool coat · Warm jumper over a long-sleeve top · Trousers, or a wool skirt with thick tights · Ankle boots · Scarf</p></li>
+                <li><details><summary><span>Freezing <small>under 4°C</small></span></summary><div class="eff">Padded coat · Thermal layer and a thick jumper · Lined trousers, or a wool skirt with thick tights · Warm boots · Scarf, Gloves, Hat</div></details></li>
+              </ul>
+            </li>
+            <li>
+              <span class="dot">2</span>
+              <p class="q">Will it rain?</p>
+              <p class="val">100% chance, 7.4 mm</p>
+              <ul class="br">
+                <li class="taken"><div class="lab">Rain likely <small>50% or more, or 1 mm or more</small></div>
+                  <p class="chg">Shoes: Ankle boots → Waterproof boots<br>Bring: + Umbrella</p></li>
+                <li><details><summary><span>Rain possible <small>25% or more</small></span></summary><div class="eff">Bring a small umbrella, just in case.</div></details></li>
+                <li><details><summary><span>Dry <small>under 25%</small></span></summary><div class="eff">Nothing changes.</div></details></li>
+              </ul>
+            </li>
+            <li>
+              <span class="dot">3</span>
+              <p class="q">Is it windy?</p>
+              <p class="val">12 km/h</p>
+              <ul class="br">
+                <li><details><summary><span>Windy <small>40 km/h or more</small></span></summary><div class="eff">With rain likely, a hooded raincoat instead of an umbrella. Dry, nothing changes.</div></details></li>
+                <li class="taken"><div class="lab">Calm <small>under 40 km/h</small></div><p class="chg">Nothing changes.</p></li>
+              </ul>
+            </li>
+            <li>
+              <span class="dot">4</span>
+              <p class="q">Will it warm up much?</p>
+              <p class="val">Feels like 4 to 9°C: 4.5° apart</p>
+              <ul class="br">
+                <li><details><summary><span>Big swing <small>8° or more</small></span></summary><div class="eff">Bring a layer you can take off.</div></details></li>
+                <li class="taken"><div class="lab">Steady <small>under 8°</small></div><p class="chg">Nothing changes.</p></li>
+              </ul>
+            </li>
+            <li class="leaf mark"><span class="note">4 · where it lands, m2-02</span>
+              <span class="dot">✓</span>
+              <p class="q">So: wear</p>
+              <dl>
+                <div><dt>Coat</dt><dd>Wool coat</dd></div>
+                <div><dt>Top</dt><dd>Warm jumper over a long-sleeve top</dd></div>
+                <div><dt>Bottom</dt><dd>Trousers, or a wool skirt with thick tights</dd></div>
+                <div><dt>Shoes</dt><dd>Waterproof boots</dd></div>
+                <div><dt>Bring</dt><dd>Umbrella · Scarf</dd></div>
+              </dl>
+            </li>
+          </ol>
+        </main>
+        <footer>Weather data by Open-Meteo.com</footer>
+      </div>
+
+      <!-- Browsing: the same day, with Mild and Rain possible opened. Plain <details>, no JavaScript. -->
+      <div class="state" data-state="browse">
+        <nav class="tabs"><a class="on">Today</a><a>Tomorrow</a></nav>
+        <main>
+          <a class="back">← Back to the outfit</a>
+          <p class="date">Thursday 19 November</p>
+          <p class="title">How it was chosen</p>
+          <div class="path"><span class="chip">Cold</span><span class="arrow">→</span><span class="chip">Rain likely</span><span class="arrow">→</span><span class="chip">Calm</span><span class="arrow">→</span><span class="chip">Steady</span></div>
+          <ol class="tree">
+            <li>
+              <span class="dot">1</span>
+              <p class="q">How warm does it feel?</p>
+              <p class="val">6.5°C, halfway between feels like 4 and 9°C</p>
+              <ul class="br">
+                <li><details><summary><span>Hot <small>24°C and above</small></span></summary><div class="eff">Light top or vest · Summer dress, or linen trousers · Sandals</div></details></li>
+                <li><details><summary><span>Warm <small>19 to 24°C</small></span></summary><div class="eff">T-shirt or blouse · Skirt, or light trousers · Trainers or flats</div></details></li>
+                <li class="mark"><span class="note">5 · tap any branch to see it, m2-02</span><details open><summary><span>Mild <small>14 to 19°C</small></span></summary><div class="eff">Light jacket · Long-sleeve top · Jeans or trousers · Trainers or loafers</div></details></li>
+                <li><details><summary><span>Cool <small>9 to 14°C</small></span></summary><div class="eff">Trench coat · Knit jumper · Jeans or trousers · Ankle boots</div></details></li>
+                <li class="taken"><div class="lab">Cold <small>4 to 9°C</small></div>
+                  <p class="chg">Wool coat · Warm jumper over a long-sleeve top · Trousers, or a wool skirt with thick tights · Ankle boots · Scarf</p></li>
+                <li><details><summary><span>Freezing <small>under 4°C</small></span></summary><div class="eff">Padded coat · Thermal layer and a thick jumper · Lined trousers, or a wool skirt with thick tights · Warm boots · Scarf, Gloves, Hat</div></details></li>
+              </ul>
+            </li>
+            <li>
+              <span class="dot">2</span>
+              <p class="q">Will it rain?</p>
+              <p class="val">100% chance, 7.4 mm</p>
+              <ul class="br">
+                <li class="taken"><div class="lab">Rain likely <small>50% or more, or 1 mm or more</small></div>
+                  <p class="chg">Shoes: Ankle boots → Waterproof boots<br>Bring: + Umbrella</p></li>
+                <li><details open><summary><span>Rain possible <small>25% or more</small></span></summary><div class="eff">Bring a small umbrella, just in case.</div></details></li>
+                <li><details><summary><span>Dry <small>under 25%</small></span></summary><div class="eff">Nothing changes.</div></details></li>
+              </ul>
+            </li>
+            <li><span class="dot">3</span><p class="q">Is it windy?</p><p class="val">12 km/h</p>
+              <ul class="br">
+                <li><details><summary><span>Windy <small>40 km/h or more</small></span></summary><div class="eff">With rain likely, a hooded raincoat instead of an umbrella. Dry, nothing changes.</div></details></li>
+                <li class="taken"><div class="lab">Calm <small>under 40 km/h</small></div><p class="chg">Nothing changes.</p></li>
+              </ul></li>
+          </ol>
+        </main>
+      </div>
+
+      <!-- /why?day=tomorrow, Friday 20 November: feels 3.7 to 6.5 → 5.1°C cold; 27% and 0.1 mm → possible; 14.8 km/h calm; 2.8° steady -->
+      <div class="state" data-state="fri">
+        <nav class="tabs mark"><span class="note">6 · tabs keep the page, m2-02</span><a>Today</a><a class="on">Tomorrow</a></nav>
+        <main>
+          <a class="back">← Back to the outfit</a>
+          <p class="date">Friday 20 November</p>
+          <p class="title">How it was chosen</p>
+          <div class="path"><span class="chip">Cold</span><span class="arrow">→</span><span class="chip">Rain possible</span><span class="arrow">→</span><span class="chip">Calm</span><span class="arrow">→</span><span class="chip">Steady</span></div>
+          <ol class="tree">
+            <li><span class="dot">1</span><p class="q">How warm does it feel?</p><p class="val">5.1°C, halfway between feels like 4 and 6°C</p>
+              <ul class="br">
+                <li><details><summary><span>Hot <small>24°C and above</small></span></summary><div class="eff">Light top or vest · Summer dress, or linen trousers · Sandals</div></details></li>
+                <li><details><summary><span>Warm <small>19 to 24°C</small></span></summary><div class="eff">T-shirt or blouse · Skirt, or light trousers · Trainers or flats</div></details></li>
+                <li><details><summary><span>Mild <small>14 to 19°C</small></span></summary><div class="eff">Light jacket · Long-sleeve top · Jeans or trousers · Trainers or loafers</div></details></li>
+                <li><details><summary><span>Cool <small>9 to 14°C</small></span></summary><div class="eff">Trench coat · Knit jumper · Jeans or trousers · Ankle boots</div></details></li>
+                <li class="taken"><div class="lab">Cold <small>4 to 9°C</small></div><p class="chg">Wool coat · Warm jumper over a long-sleeve top · Trousers, or a wool skirt with thick tights · Ankle boots · Scarf</p></li>
+                <li><details><summary><span>Freezing <small>under 4°C</small></span></summary><div class="eff">Padded coat · Thermal layer and a thick jumper · Lined trousers, or a wool skirt with thick tights · Warm boots · Scarf, Gloves, Hat</div></details></li>
+              </ul></li>
+            <li><span class="dot">2</span><p class="q">Will it rain?</p><p class="val">27% chance, 0.1 mm</p>
+              <ul class="br">
+                <li><details><summary><span>Rain likely <small>50% or more, or 1 mm or more</small></span></summary><div class="eff">Bring an umbrella. Under 19°C, waterproof boots; from 14°C, a light raincoat.</div></details></li>
+                <li class="taken"><div class="lab">Rain possible <small>25% or more</small></div><p class="chg">Bring: + A small umbrella, just in case</p></li>
+                <li><details><summary><span>Dry <small>under 25%</small></span></summary><div class="eff">Nothing changes.</div></details></li>
+              </ul></li>
+            <li><span class="dot">3</span><p class="q">Is it windy?</p><p class="val">15 km/h</p>
+              <ul class="br">
+                <li><details><summary><span>Windy <small>40 km/h or more</small></span></summary><div class="eff">With rain likely, a hooded raincoat instead of an umbrella. Dry, nothing changes.</div></details></li>
+                <li class="taken"><div class="lab">Calm <small>under 40 km/h</small></div><p class="chg">Nothing changes.</p></li>
+              </ul></li>
+            <li><span class="dot">4</span><p class="q">Will it warm up much?</p><p class="val">Feels like 4 to 6°C: 2.8° apart</p>
+              <ul class="br">
+                <li><details><summary><span>Big swing <small>8° or more</small></span></summary><div class="eff">Bring a layer you can take off.</div></details></li>
+                <li class="taken"><div class="lab">Steady <small>under 8°</small></div><p class="chg">Nothing changes.</p></li>
+              </ul></li>
+            <li class="leaf"><span class="dot">✓</span><p class="q">So: wear</p>
+              <dl>
+                <div><dt>Coat</dt><dd>Wool coat</dd></div>
+                <div><dt>Top</dt><dd>Warm jumper over a long-sleeve top</dd></div>
+                <div><dt>Bottom</dt><dd>Trousers, or a wool skirt with thick tights</dd></div>
+                <div><dt>Shoes</dt><dd>Ankle boots</dd></div>
+                <div><dt>Bring</dt><dd>A small umbrella, just in case · Scarf</dd></div>
+              </dl></li>
+          </ol>
+        </main>
+        <footer>Weather data by Open-Meteo.com</footer>
+      </div>
+
+      <!-- / with the way in: the today page as it is, plus the path and a link under the why line -->
+      <div class="state" data-state="home">
+        <nav class="tabs"><a class="on">Today</a><a>Tomorrow</a></nav>
+        <main>
+          <p class="date">Thursday 19 November</p>
+          <p class="sky"><span class="word">Rain</span><span class="temp">6–10°C</span></p>
+          <ul class="facts"><li>feels like 4–9°C</li><li class="wet">rain 100% · 7.4 mm</li><li>wind 12 km/h</li></ul>
+          <h1>Wear</h1>
+          <dl>
+            <div><dt>Coat</dt><dd>Wool coat</dd></div>
+            <div><dt>Top</dt><dd>Warm jumper over a long-sleeve top</dd></div>
+            <div><dt>Bottom</dt><dd>Trousers, or a wool skirt with thick tights</dd></div>
+            <div><dt>Shoes</dt><dd>Waterproof boots</dd></div>
+            <div><dt>Bring</dt><dd>Umbrella · Scarf</dd></div>
+          </dl>
+          <p class="why">Feels like 4 to 9°C, and rain is likely.</p>
+          <a class="howlink mark"><span class="note">7 · the way in, m2-02</span>
+            <span class="chips"><span class="chip">Cold</span><span class="chip">Rain likely</span><span class="chip">Calm</span><span class="chip">Steady</span></span>
+            How it was chosen →</a>
+        </main>
+        <footer>Weather data by Open-Meteo.com</footer>
+      </div>
+    </div></div>
+  </section>
+</div>
+
+<script>
+  const cols = { today: document.querySelector('.col.today'), proposed: document.querySelector('.col.proposed') };
+  document.querySelectorAll('.viewbtn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.viewbtn').forEach(x => x.classList.toggle('on', x === b));
+    Object.entries(cols).forEach(([k, el]) => el.classList.toggle('shown', k === b.dataset.view));
+  }));
+  document.querySelectorAll('.statebtn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.statebtn').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.state').forEach(s => s.classList.toggle('shown', s.dataset.state === b.dataset.state));
+    document.getElementById('proposed').scrollTop = 0;
+  }));
+  const marks = document.getElementById('marks');
+  marks.addEventListener('click', () => {
+    marks.classList.toggle('on');
+    document.getElementById('proposed').classList.toggle('nomarks', !marks.classList.contains('on'));
+  });
+</script>
+</body>
+</html>
