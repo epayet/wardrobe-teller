@@ -35,3 +35,12 @@ Add the page `/why`, how the day's outfit was chosen, and a link to it under the
 - all gates pass
 
 **No JavaScript: the branches open with plain `<details>`.**
+
+```yaml
+# --- runner ---
+result: done
+attempts: 1
+duration_s: 903
+gate_failures: []
+tokens: 1189899
+```
