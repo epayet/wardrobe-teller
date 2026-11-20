@@ -24,6 +24,9 @@ package = false
 [tool.ruff]
 line-length = 100
 target-version = "py313"
+# The factory's cards hold Python blocks in Markdown that ruff would format, and they are
+# protected: ruff checks the project's code only (m2-01-explain).
+extend-exclude = [".softfield"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]

@@ -8,8 +8,8 @@ from datetime import date
 
 import pytest
 
-from wardrobe.outfit import is_rain_likely, suggest
-from wardrobe.weather import DayWeather
+from wardrobe.outfit import Step, explain, is_rain_likely, suggest
+from wardrobe.weather import DayWeather, get_forecast
 
 
 def _day(
@@ -299,3 +299,152 @@ class TestWhyDescription:
         w = _day(feels_min=11.0, feels_max=11.0, rain_chance=60, wind_max=45.0)
         o = suggest(w)
         assert o.why.endswith(" Windy too.")
+
+
+# ---------------------------------------------------------------------------
+# explain() (M2 Decision 2)
+# ---------------------------------------------------------------------------
+
+
+def _taken(step: Step) -> str:
+    (name,) = [b.name for b in step.branches if b.taken]
+    return name
+
+
+def _saved_day(index: int) -> DayWeather:
+    """19 Nov (0) or 20 Nov (1) from the saved forecast, as the page will read it."""
+    return get_forecast()[index]
+
+
+def test_explain_19_nov_from_the_saved_forecast() -> None:
+    steps = explain(_saved_day(0))
+    assert [_taken(s) for s in steps] == ["Cold", "Rain likely", "Calm", "Steady"]
+    assert [s.reading for s in steps] == [
+        "6.5°C, halfway between feels like 4 and 9°C",
+        "100% chance, 7.4 mm",
+        "12 km/h",
+        "Feels like 4 to 9°C: 4.5° apart",
+    ]
+    assert [s.changes for s in steps] == [
+        [],
+        ["Shoes: Ankle boots → Waterproof boots", "Bring: + Umbrella"],
+        [],
+        [],
+    ]
+
+
+def test_explain_20_nov_from_the_saved_forecast() -> None:
+    steps = explain(_saved_day(1))
+    assert [_taken(s) for s in steps] == ["Cold", "Rain possible", "Calm", "Steady"]
+    assert [s.changes for s in steps] == [
+        [],
+        ["Bring: + A small umbrella, just in case"],
+        [],
+        [],
+    ]
+
+
+def test_explain_asks_four_questions_with_every_answer_in_order() -> None:
+    steps = explain(_day())
+    assert [(s.question, [b.name for b in s.branches]) for s in steps] == [
+        ("How warm does it feel?", ["Hot", "Warm", "Mild", "Cool", "Cold", "Freezing"]),
+        ("Will it rain?", ["Rain likely", "Rain possible", "Dry"]),
+        ("Is it windy?", ["Windy", "Calm"]),
+        ("Will it warm up much?", ["Big swing", "Steady"]),
+    ]
+
+
+def test_explain_branch_tests_and_gives_are_the_cards_words() -> None:
+    steps = explain(_day())
+    assert [b.test for s in steps for b in s.branches] == [
+        "24°C and above",
+        "19 to 24°C",
+        "14 to 19°C",
+        "9 to 14°C",
+        "4 to 9°C",
+        "under 4°C",
+        "50% or more, or 1 mm or more",
+        "25% or more",
+        "under 25%",
+        "40 km/h or more",
+        "under 40 km/h",
+        "8° or more",
+        "under 8°",
+    ]
+    assert [b.gives for b in steps[0].branches] == [
+        "Light top or vest · Summer dress, or linen trousers · Sandals",
+        "T-shirt or blouse · Skirt, or light trousers · Trainers or flats",
+        "Light jacket · Long-sleeve top · Jeans or trousers · Trainers or loafers",
+        "Trench coat · Knit jumper · Jeans or trousers · Ankle boots",
+        "Wool coat · Warm jumper over a long-sleeve top"
+        " · Trousers, or a wool skirt with thick tights · Ankle boots · Scarf",
+        "Padded coat · Thermal layer and a thick jumper"
+        " · Lined trousers, or a wool skirt with thick tights · Warm boots · Scarf · Gloves · Hat",
+    ]
+    assert [b.gives for s in steps[1:] for b in s.branches] == [
+        "Bring an umbrella. Under 19°C, waterproof boots; from 14°C, a light raincoat.",
+        "Bring a small umbrella, just in case.",
+        "Nothing changes.",
+        "With rain likely, a hooded raincoat instead of an umbrella. Dry, nothing changes.",
+        "Nothing changes.",
+        "Bring a layer you can take off.",
+        "Nothing changes.",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("day", "taken"),
+    [
+        (_day(feels_min=30.0, feels_max=30.0, rain_chance=24), ["Hot", "Dry", "Calm", "Steady"]),
+        (
+            _day(feels_min=2.0, feels_max=10.0, rain_chance=0, rain_mm=1.0, wind_max=40.0),
+            ["Cold", "Rain likely", "Windy", "Big swing"],
+        ),
+        (
+            _day(feels_min=-3.0, feels_max=1.0, rain_chance=25),
+            ["Freezing", "Rain possible", "Calm", "Steady"],
+        ),
+    ],
+)
+def test_each_step_takes_exactly_one_answer(day: DayWeather, taken: list[str]) -> None:
+    assert [_taken(s) for s in explain(day)] == taken
+
+
+def test_explain_warm_with_rain_likely_brings_a_raincoat() -> None:
+    steps = explain(_day(feels_min=22.0, feels_max=22.0, rain_chance=60))
+    assert steps[1].changes == ["Coat: none → Light raincoat", "Bring: + Umbrella"]
+    assert steps[2].changes == []
+
+
+def test_explain_windy_with_rain_likely_swaps_the_umbrella_in_the_wind_step() -> None:
+    steps = explain(_day(feels_min=16.0, feels_max=16.0, rain_chance=60, wind_max=45.0))
+    assert steps[1].changes == [
+        "Coat: Light jacket → Light raincoat",
+        "Shoes: Trainers or loafers → Waterproof boots",
+        "Bring: + Umbrella",
+    ]
+    assert steps[2].changes == ["Bring: Umbrella → A hooded raincoat: too windy for an umbrella"]
+
+
+def test_explain_windy_and_dry_changes_nothing() -> None:
+    steps = explain(_day(feels_min=11.0, feels_max=11.0, rain_chance=0, wind_max=50.0))
+    assert _taken(steps[2]) == "Windy"
+    assert [s.changes for s in steps] == [[], [], [], []]
+
+
+def test_explain_big_swing_adds_only_the_layer() -> None:
+    steps = explain(_day(feels_min=2.0, feels_max=10.0, rain_chance=60))
+    assert steps[3].changes == ["Bring: + A layer you can take off"]
+    assert steps[1].changes == ["Shoes: Ankle boots → Waterproof boots", "Bring: + Umbrella"]
+
+
+@pytest.mark.parametrize("dressing", [24.0, 23.9, 19.0, 18.9, 14.0, 13.9, 9.0, 8.9, 4.0, 3.9])
+def test_explain_band_gives_what_suggest_picks_before_rain(dressing: float) -> None:
+    dry = _day(feels_min=dressing, feels_max=dressing)
+    wet = _day(feels_min=dressing, feels_max=dressing, rain_chance=100)
+    outfit = suggest(dry)
+    picked = [outfit.coat] if outfit.coat else []
+    expected = " · ".join([*picked, outfit.top, outfit.bottom, outfit.shoes, *outfit.bring])
+    for day in (dry, wet):
+        (band,) = [b for b in explain(day)[0].branches if b.taken]
+        assert band.gives == expected
