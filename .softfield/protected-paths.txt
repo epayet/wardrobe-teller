@@ -20,3 +20,5 @@ wardrobe/weather.py
 Dockerfile
 compose.yaml
 .dockerignore
+# The public deploy: what GitHub Pages publishes, from where, with which rights (security, privacy)
+.github/workflows/**

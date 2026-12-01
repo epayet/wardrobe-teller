@@ -540,6 +540,45 @@ def test_the_edition_why_page_has_the_django_pages_slots(client: Client) -> None
     assert "How it was chosen" in html
 
 
+# ---------------------------------------------------------------------------
+# GitHub Pages (ADR 01 items 2, 6 and 8)
+# ---------------------------------------------------------------------------
+
+STATIC = EDITION.parent
+PAGES = Path(__file__).parent.parent / ".github" / "workflows" / "pages.yml"
+
+
+def test_the_site_address_opens_the_edition() -> None:
+    html = (STATIC / "index.html").read_text(encoding="utf-8")
+    assert '<meta http-equiv="refresh" content="0; url=edition/index.html">' in html
+    assert "<script" not in html
+
+
+def test_pages_publishes_the_static_folder_only_with_no_secret() -> None:
+    workflow = PAGES.read_text(encoding="utf-8")
+    assert re.findall(r"^\s+branches: \[(.*)\]$", workflow, re.M) == ["main"]
+    assert "workflow_dispatch:" in workflow
+    assert re.findall(r"uses: (\S+)", workflow) == [
+        "actions/checkout@v5",
+        "actions/configure-pages@v5",
+        "actions/upload-pages-artifact@v4",
+        "actions/deploy-pages@v4",
+    ]
+    assert re.findall(r"^\s+path: (.*)$", workflow, re.M) == ["wardrobe/static"]
+    permissions = re.search(r"^permissions:\n((?:  .*\n)+)", workflow, re.M)
+    assert permissions is not None
+    assert permissions.group(1).split() == [
+        "contents:",
+        "read",
+        "pages:",
+        "write",
+        "id-token:",
+        "write",
+    ]
+    assert "secrets." not in workflow
+    assert "run:" not in workflow
+
+
 def test_the_edition_asks_open_meteo_as_the_django_app_does() -> None:
     main = (EDITION / "main.js").read_text(encoding="utf-8")
     assert json.dumps(weather.URL) in main
