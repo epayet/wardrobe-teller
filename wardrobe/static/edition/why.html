@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.open-meteo.com">
+<title>How it was chosen - wardrobe-teller</title>
+<!-- The markup of wardrobe/templates/wardrobe/why.html with slots (ADR 01 item 5): main.js
+     puts the view's value in each data-text, data-href and data-class, removes a data-show
+     whose value is empty, and clones a data-list template once per item. -->
+<link rel="stylesheet" href="../wardrobe/today.css">
+<link rel="stylesheet" href="../wardrobe/why.css">
+</head>
+<body>
+<div class="app">
+  <header><span class="name">wardrobe-teller</span><span class="place">London</span></header>
+
+  <nav class="tabs">
+    <a href="why.html" data-href="todayLink" data-class="todayTab">Today</a>
+    <a href="why.html?day=tomorrow" data-href="tomorrowLink" data-class="tomorrowTab">Tomorrow</a>
+  </nav>
+
+  <main data-show="forecast" hidden>
+    <a class="back" href="/" data-href="backLink">&#8592; Back to the outfit</a>
+    <p class="date" data-text="date"></p>
+    <p class="title" data-text="title"></p>
+
+    <div class="path">
+      <template data-list="path"><span class="chip" data-text="name"></span></template>
+    </div>
+
+    <ol class="tree">
+      <template data-list="steps">
+        <li>
+          <span class="dot" data-text="dot"></span>
+          <p class="q" data-text="question"></p>
+          <p class="val" data-text="reading"></p>
+          <ul class="br">
+            <template data-list="branches">
+              <li data-show="taken">
+                <div class="lab"><span data-text="name"></span> <small data-text="test"></small></div>
+                <p class="chg" data-text="changes"></p>
+              </li>
+              <li data-show="!taken">
+                <details>
+                  <summary><span data-text="name"></span> <small data-text="test"></small></summary>
+                  <div class="eff" data-text="gives"></div>
+                </details>
+              </li>
+            </template>
+          </ul>
+        </li>
+      </template>
+      <li class="leaf">
+        <span class="dot">&#10003;</span>
+        <p class="q">So: wear</p>
+        <dl>
+          <div data-show="coat"><dt>Coat</dt><dd data-text="coat"></dd></div>
+          <div><dt>Top</dt><dd data-text="top"></dd></div>
+          <div><dt>Bottom</dt><dd data-text="bottom"></dd></div>
+          <div><dt>Shoes</dt><dd data-text="shoes"></dd></div>
+          <div data-show="bring"><dt>Bring</dt><dd data-text="bring"></dd></div>
+        </dl>
+      </li>
+    </ol>
+  </main>
+  <main data-show="missing" hidden>
+    <div class="missing">
+      <strong>No forecast right now</strong>
+    </div>
+  </main>
+  <footer>Weather data by Open-Meteo.com</footer>
+</div>
+<script src="rules.js"></script>
+<script src="views.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

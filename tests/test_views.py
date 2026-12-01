@@ -347,6 +347,124 @@ def test_the_edition_writes_numbers_as_python_does(js: MiniRacer) -> None:
     assert (view["coat"], view["bring"]) == (None, None)
 
 
+def _why_view(js: MiniRacer, days: str, day: str, saved: bool = False) -> dict[str, Any]:
+    """``Views.whyView(RULES, <days>, day, saved)`` as plain data; ``days`` is JavaScript."""
+    answer = js.eval(
+        f"JSON.stringify(Views.whyView(RULES, {days}, {json.dumps(day)}, {json.dumps(saved)}))"
+    )
+    assert isinstance(answer, str)
+    view: dict[str, Any] = json.loads(answer)
+    return view
+
+
+def test_the_edition_why_for_the_saved_forecast(js: MiniRacer) -> None:
+    view = _why_view(js, "Wardrobe.parse(SAVED)", "today")
+    assert view["forecast"] is True
+    assert view["missing"] is False
+    assert view["title"] == "How it was chosen"
+    assert view["date"] == "Thursday 19 November"
+    assert view["todayTab"] == "on"
+    assert view["tomorrowTab"] is None
+    assert view["backLink"] == "/"
+    assert len(view["path"]) == 4
+    assert [chip["name"] for chip in view["path"]] == [
+        "Cold",
+        "Rain likely",
+        "Calm",
+        "Steady",
+    ]
+    assert len(view["steps"]) == 4
+    assert view["steps"][0]["question"] == "How warm does it feel?"
+    assert view["steps"][1]["question"] == "Will it rain?"
+    assert view["steps"][2]["question"] == "Is it windy?"
+    assert view["steps"][3]["question"] == "Will it warm up much?"
+    assert len(view["steps"][0]["branches"]) == 6
+    assert len(view["steps"][1]["branches"]) == 3
+    assert len(view["steps"][2]["branches"]) == 2
+    assert len(view["steps"][3]["branches"]) == 2
+    assert view["steps"][1]["branches"][0]["changes"] == (
+        "Shoes: Ankle boots \u2192 Waterproof boots<br>Bring: + Umbrella"
+    )
+    assert view["coat"] == "Wool coat"
+    assert view["top"] == "Warm jumper over a long-sleeve top"
+    assert view["bottom"] == "Trousers, or a wool skirt with thick tights"
+    assert view["shoes"] == "Waterproof boots"
+    assert view["bring"] == "Umbrella \u00b7 Scarf"
+
+
+def test_the_edition_why_untaken_answers(js: MiniRacer) -> None:
+    view = _why_view(js, "Wardrobe.parse(SAVED)", "today")
+    step0 = view["steps"][0]
+    mild = [b for b in step0["branches"] if b["name"] == "Mild"][0]
+    assert (
+        mild["gives"]
+        == "Light jacket \u00b7 Long-sleeve top \u00b7 Jeans or trousers \u00b7 Trainers or loafers"
+    )
+    assert mild["taken"] is None
+    assert mild["test"] == "14 to 19\u00b0C"
+    step1 = view["steps"][1]
+    possible = [b for b in step1["branches"] if b["name"] == "Rain possible"][0]
+    assert possible["gives"] == "Bring a small umbrella, just in case."
+    assert possible["taken"] is None
+    assert view["coat"] == "Wool coat"
+    assert view["bring"] == "Umbrella \u00b7 Scarf"
+
+
+def test_the_edition_why_tomorrow(js: MiniRacer) -> None:
+    view = _why_view(js, "Wardrobe.parse(SAVED)", "tomorrow")
+    assert view["date"] == "Friday 20 November"
+    assert (view["todayTab"], view["tomorrowTab"]) == (None, "on")
+    assert view["backLink"] == "/?day=tomorrow"
+    assert view["tomorrowLink"] == "why.html?day=tomorrow"
+    step1 = view["steps"][1]
+    possible = [b for b in step1["branches"] if b["name"] == "Rain possible"][0]
+    assert possible["taken"] == "taken"
+
+
+def test_the_edition_why_links_keep_saved(js: MiniRacer) -> None:
+    today = _why_view(js, "Wardrobe.parse(SAVED)", "today", saved=True)
+    tomorrow = _why_view(js, "Wardrobe.parse(SAVED)", "tomorrow", saved=True)
+    assert today["todayLink"] == "why.html?saved=1"
+    assert today["tomorrowLink"] == "why.html?saved=1&day=tomorrow"
+    assert tomorrow["todayLink"] == "why.html?saved=1"
+    assert tomorrow["tomorrowLink"] == "why.html?saved=1&day=tomorrow"
+    assert today["backLink"] == "/?saved=1"
+    assert tomorrow["backLink"] == "/?saved=1&day=tomorrow"
+
+
+@pytest.mark.parametrize("day", ["today", "anything-else"])
+def test_the_edition_why_anything_but_tomorrow_is_today(js: MiniRacer, day: str) -> None:
+    assert _why_view(js, "Wardrobe.parse(SAVED)", day)["date"] == "Thursday 19 November"
+
+
+@pytest.mark.parametrize(
+    ("days", "day"),
+    [("[]", "today"), ("[]", "tomorrow"), ("Wardrobe.parse(SAVED).slice(0, 1)", "tomorrow")],
+)
+def test_the_edition_why_with_no_forecast(js: MiniRacer, days: str, day: str) -> None:
+    view = _why_view(js, days, day, saved=True)
+    assert view["forecast"] is False
+    assert view["missing"] is True
+    assert view["message"] == "No forecast right now"
+    assert view["todayLink"] == "why.html?saved=1"
+    assert view["tomorrowLink"] == "why.html?saved=1&day=tomorrow"
+    assert view["todayTab"] is None
+    assert view["tomorrowTab"] is None
+    assert view["path"] == []
+    assert view["steps"] == []
+    assert view["coat"] is None
+    assert view["top"] is None
+    assert view["bottom"] is None
+    assert view["shoes"] is None
+    assert view["bring"] is None
+    assert view["title"] is None
+    assert view["date"] is None
+    if day == "today":
+        assert view["backLink"] == "/?saved=1"
+    else:
+        assert view["backLink"] == "/?saved=1&day=tomorrow"
+
+
 def _served(client: Client, path: str) -> str:
     response = client.get(path)
     assert response.status_code == 200
@@ -389,6 +507,37 @@ def test_the_edition_script_fills_in_text_only(client: Client) -> None:
     assert "outerHTML" not in main
     assert "insertAdjacentHTML" not in main
     assert "textContent" in main
+
+
+def test_the_edition_why_page_is_served_with_no_inline_script(client: Client) -> None:
+    html = _served(client, "/static/edition/why.html")
+    assert re.findall(r"<script[^>]*>", html) == [
+        '<script src="rules.js">',
+        '<script src="views.js">',
+        '<script src="main.js">',
+    ]
+    assert not re.search(r"<script[^>]*>[^<]", html)
+    assert not re.search(r"\son\w+=", html)
+    assert (
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'self\';'
+        " connect-src 'self' https://api.open-meteo.com\">"
+    ) in html
+    assert 'href="../wardrobe/today.css"' in html
+    assert 'href="../wardrobe/why.css"' in html
+
+
+def test_the_edition_why_page_has_the_django_pages_slots(client: Client) -> None:
+    html = _served(client, "/static/edition/why.html")
+    for name in ["date", "title", "coat", "top", "bottom", "shoes", "bring"]:
+        assert f'data-text="{name}"' in html, name
+    for name in ["todayLink", "tomorrowLink", "backLink"]:
+        assert f'data-href="{name}"' in html, name
+    assert '<template data-list="path">' in html
+    assert '<template data-list="steps">' in html
+    assert '<template data-list="branches">' in html
+    assert "No forecast right now" in html
+    assert "Weather data by Open-Meteo.com" in html
+    assert "How it was chosen" in html
 
 
 def test_the_edition_asks_open_meteo_as_the_django_app_does() -> None:

@@ -88,5 +88,71 @@
     };
   }
 
-  globalThis.Views = { todayView };
+  // The why page for `day` ("tomorrow", else today), from parsed days: mirrors `why` in
+  // wardrobe/views.py, and tests/test_views.py checks the two agree.
+  function whyView(rules, days, day, saved) {
+    const tomorrow = day === "tomorrow";
+    const tabs = {
+      todayLink: link("why.html", saved, false),
+      tomorrowLink: link("why.html", saved, true),
+    };
+    const index = tomorrow ? 1 : 0;
+    if (days.length <= index) {
+      return {
+        forecast: false,
+        missing: true,
+        message: "No forecast right now",
+        ...tabs,
+        todayTab: null,
+        tomorrowTab: null,
+        backLink: link("/", saved, tomorrow),
+        path: [],
+        steps: [],
+        coat: null,
+        top: null,
+        bottom: null,
+        shoes: null,
+        bring: null,
+        title: null,
+        date: null,
+      };
+    }
+    const w = days[index];
+    const outfit = Wardrobe.suggest(rules, w);
+    const steps = Wardrobe.explain(rules, w);
+    const path = steps.flatMap((step) =>
+      step.branches.filter((b) => b.taken).map((b) => ({ name: b.name })),
+    );
+    const dot = steps.map((step, i) => String(i + 1));
+    return {
+      forecast: true,
+      missing: false,
+      ...tabs,
+      todayTab: tomorrow ? null : "on",
+      tomorrowTab: tomorrow ? "on" : null,
+      backLink: link("/", saved, tomorrow),
+      title: "How it was chosen",
+      date: longDate(w.day),
+      path,
+      steps: steps.map((step, i) => ({
+        dot: dot[i],
+        question: step.question,
+        reading: step.reading,
+        branches: step.branches.map((branch) => ({
+          name: branch.name,
+          test: branch.test,
+          gives: branch.gives,
+          taken: branch.taken ? "taken" : null,
+          changes: step.changes ? step.changes.join("<br>") : null,
+        })),
+      })),
+      coat: outfit.coat || null,
+      top: outfit.top,
+      bottom: outfit.bottom,
+      shoes: outfit.shoes,
+      bring: outfit.bring.length ? outfit.bring.join(" · ") : null,
+    };
+  }
+
+  globalThis.Views = { todayView, whyView };
 })();
