@@ -31,3 +31,12 @@ The edition's why page: `why.html` holds the markup with slots, and `whyView()` 
 - all gates pass
 
 **The view gives texts and links only; the markup stays in `why.html`, and answers open with plain `<details>`.**
+
+```yaml
+# --- runner ---
+result: done
+attempts: 1
+duration_s: 1377
+gate_failures: []
+tokens: 2289884
+```
