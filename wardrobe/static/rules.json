@@ -1,0 +1,86 @@
+{
+  "bands": [
+    {
+      "name": "Hot",
+      "test": "24°C and above",
+      "lowest": 24,
+      "coat": null,
+      "top": "Light top or vest",
+      "bottom": "Summer dress, or linen trousers",
+      "shoes": "Sandals",
+      "bring": []
+    },
+    {
+      "name": "Warm",
+      "test": "19 to 24°C",
+      "lowest": 19,
+      "coat": null,
+      "top": "T-shirt or blouse",
+      "bottom": "Skirt, or light trousers",
+      "shoes": "Trainers or flats",
+      "bring": []
+    },
+    {
+      "name": "Mild",
+      "test": "14 to 19°C",
+      "lowest": 14,
+      "coat": "Light jacket",
+      "top": "Long-sleeve top",
+      "bottom": "Jeans or trousers",
+      "shoes": "Trainers or loafers",
+      "bring": []
+    },
+    {
+      "name": "Cool",
+      "test": "9 to 14°C",
+      "lowest": 9,
+      "coat": "Trench coat",
+      "top": "Knit jumper",
+      "bottom": "Jeans or trousers",
+      "shoes": "Ankle boots",
+      "bring": []
+    },
+    {
+      "name": "Cold",
+      "test": "4 to 9°C",
+      "lowest": 4,
+      "coat": "Wool coat",
+      "top": "Warm jumper over a long-sleeve top",
+      "bottom": "Trousers, or a wool skirt with thick tights",
+      "shoes": "Ankle boots",
+      "bring": ["Scarf"]
+    },
+    {
+      "name": "Freezing",
+      "test": "under 4°C",
+      "lowest": null,
+      "coat": "Padded coat",
+      "top": "Thermal layer and a thick jumper",
+      "bottom": "Lined trousers, or a wool skirt with thick tights",
+      "shoes": "Warm boots",
+      "bring": ["Scarf", "Gloves", "Hat"]
+    }
+  ],
+  "thresholds": {
+    "rain_likely_chance": 50,
+    "rain_likely_mm": 1.0,
+    "rain_possible_chance": 25,
+    "windy_kmh": 40,
+    "big_swing": 8
+  },
+  "items": {
+    "umbrella": "Umbrella",
+    "hood": "A hooded raincoat: too windy for an umbrella",
+    "small_umbrella": "A small umbrella, just in case",
+    "layer": "A layer you can take off",
+    "raincoat": "Light raincoat",
+    "rain_shoes": "Waterproof boots"
+  },
+  "gives": {
+    "rain_likely": "Bring an umbrella. Under {warm}°C, waterproof boots; from {mild}°C, a light raincoat.",
+    "rain_possible": "Bring a small umbrella, just in case.",
+    "windy": "With rain likely, a hooded raincoat instead of an umbrella. Dry, nothing changes.",
+    "big_swing": "Bring a layer you can take off.",
+    "nothing": "Nothing changes."
+  }
+}

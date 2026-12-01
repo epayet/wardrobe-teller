@@ -12,6 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from django.core.cache import cache
+from py_mini_racer import JSEvalException, MiniRacer
 
 from wardrobe import weather
 from wardrobe.weather import DayWeather, describe, get_forecast
@@ -305,3 +306,112 @@ def test_a_redirect_is_never_followed() -> None:
 )
 def test_describe(code: int, word: str) -> None:
     assert describe(code) == word
+
+
+# The edition's copy, in JavaScript (ADR 01 items 4 and 7)
+
+EDITION = Path(weather.__file__).parent / "static" / "edition"
+
+
+def test_the_editions_saved_forecast_is_the_tests_own() -> None:
+    assert (EDITION / "saved-forecast.json").read_bytes() == SAVED.read_bytes()
+
+
+def _parse_in_js(js: MiniRacer, answer: object) -> Any:
+    result = js.eval(f"JSON.stringify(Wardrobe.parse({json.dumps(answer)}))")
+    assert isinstance(result, str)
+    return json.loads(result)
+
+
+def test_parse_in_javascript_gives_the_same_days(js: MiniRacer) -> None:
+    days = _parse_in_js(js, saved_answer())
+    assert days == [
+        {
+            "day": d.day.isoformat(),
+            "code": d.code,
+            "tempMin": d.temp_min,
+            "tempMax": d.temp_max,
+            "feelsMin": d.feels_min,
+            "feelsMax": d.feels_max,
+            "rainMm": d.rain_mm,
+            "rainChance": d.rain_chance,
+            "windMax": d.wind_max,
+        }
+        for d in weather._parse(SAVED.read_bytes())
+    ]
+
+
+def _spoilt(field: str, value: object) -> dict[str, Any]:
+    answer = saved_answer()
+    answer["daily"][field][0] = value
+    return answer
+
+
+def _without(field: str) -> dict[str, Any]:
+    answer = saved_answer()
+    del answer["daily"][field]
+    return answer
+
+
+def _shorter(field: str) -> dict[str, Any]:
+    answer = saved_answer()
+    answer["daily"][field].pop()
+    return answer
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        _without("wind_speed_10m_max"),
+        _without("time"),
+        _spoilt("weather_code", None),
+        _spoilt("temperature_2m_min", None),
+        _spoilt("weather_code", True),
+        _spoilt("wind_speed_10m_max", False),
+        _spoilt("weather_code", 63.5),
+        _spoilt("precipitation_probability_max", 27.5),
+        _spoilt("temperature_2m_max", "warm"),
+        _spoilt("time", "yesterday"),
+        _spoilt("time", "2026-02-30"),
+        _spoilt("time", 20261119),
+        _shorter("wind_speed_10m_max"),
+        {},
+        [1, 2],
+        None,
+        {"daily": []},
+        {"daily": {"time": ["2026-11-19"]}},
+    ],
+    ids=[
+        "missing-field",
+        "missing-time",
+        "null-code",
+        "null-number",
+        "boolean-code",
+        "boolean-number",
+        "non-whole-code",
+        "non-whole-chance",
+        "text",
+        "bad-date",
+        "no-such-date",
+        "date-not-text",
+        "different-lengths",
+        "no-daily",
+        "not-an-object",
+        "null",
+        "daily-not-an-object",
+        "missing-fields",
+    ],
+)
+def test_parse_in_javascript_throws_where_python_refuses(js: MiniRacer, answer: object) -> None:
+    with pytest.raises(ValueError):
+        weather._parse(json.dumps(answer).encode())
+    with pytest.raises(JSEvalException):
+        _parse_in_js(js, answer)
+
+
+def test_describe_in_javascript_agrees_for_every_code(js: MiniRacer) -> None:
+    words = js.eval(
+        "JSON.stringify(Array.from({length: 100}, (_, code) => Wardrobe.describe(code)))"
+    )
+    assert isinstance(words, str)
+    assert json.loads(words) == [describe(code) for code in range(100)]

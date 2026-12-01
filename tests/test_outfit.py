@@ -4,12 +4,20 @@ Each band is tested at its edge boundaries; rain, wind, swing, bring order,
 and the ``why`` description are all verified.
 """
 
+import json
+from dataclasses import asdict
 from datetime import date
+from pathlib import Path
+from typing import Any
 
 import pytest
+from py_mini_racer import MiniRacer
 
+from wardrobe import outfit
 from wardrobe.outfit import Step, explain, is_rain_likely, suggest
 from wardrobe.weather import DayWeather, get_forecast
+
+RULES_JSON = Path(outfit.__file__).parent / "static" / "rules.json"
 
 
 def _day(
@@ -448,3 +456,136 @@ def test_explain_band_gives_what_suggest_picks_before_rain(dressing: float) -> N
     for day in (dry, wet):
         (band,) = [b for b in explain(day)[0].branches if b.taken]
         assert band.gives == expected
+
+
+# ---------------------------------------------------------------------------
+# The rules' values in rules.json, and rules.js giving the same answers (ADR 01 items 3, 4)
+# ---------------------------------------------------------------------------
+
+
+def _words(value: object) -> list[str]:
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, dict):
+        return [word for item in value.values() for word in _words(item)]
+    if isinstance(value, list):
+        return [word for item in value for word in _words(item)]
+    return []
+
+
+def test_every_band_item_and_sentence_is_in_rules_json_and_not_in_the_code() -> None:
+    rules = json.loads(RULES_JSON.read_text(encoding="utf-8"))
+    assert set(rules) == {"bands", "thresholds", "items", "gives"}
+    source = Path(outfit.__file__).read_text(encoding="utf-8")
+    words = _words(rules)
+    assert "Wool coat" in words and "Nothing changes." in words
+    for word in words:
+        assert f'"{word}"' not in source, word
+
+
+def _camel(name: str) -> str:
+    head, *rest = name.split("_")
+    return head + "".join(part.title() for part in rest)
+
+
+def _js_day(day: DayWeather) -> dict[str, Any]:
+    """A DayWeather as rules.js takes it (M3 Decision 3)."""
+    return {_camel(k): v.isoformat() if k == "day" else v for k, v in asdict(day).items()}
+
+
+def _in_js(js: MiniRacer, call: str, days: list[DayWeather]) -> list[Any]:
+    """``Wardrobe.<call>(RULES, day)`` for each day, as plain data."""
+    payload = json.dumps([_js_day(day) for day in days])
+    answer = js.eval(f"JSON.stringify({payload}.map(day => Wardrobe.{call}(RULES, day)))")
+    assert isinstance(answer, str)
+    result: list[Any] = json.loads(answer)
+    return result
+
+
+# Every band, each band edge exactly and just under it.
+DRESSINGS = [30.0, 24.0, 23.9, 19.0, 18.9, 14.0, 13.9, 9.0, 8.9, 4.0, 3.9, -5.0]
+# (chance, mm): likely by chance, likely by mm, each threshold exactly and just under it, dry.
+RAINS = [(50, 0.0), (49, 0.9), (0, 1.0), (25, 0.0), (24, 0.0), (0, 0.0), (100, 7.4)]
+WINDS = [40.0, 39.9, 0.0]
+# The swing between feels-like min and max: big at 8 exactly, steady just under and at none.
+SWINGS = [8.0, 7.9, 0.0]
+
+GRID = [
+    _day(
+        feels_min=dressing - swing / 2,
+        feels_max=dressing + swing / 2,
+        rain_chance=chance,
+        rain_mm=mm,
+        wind_max=wind,
+    )
+    for dressing in DRESSINGS
+    for chance, mm in RAINS
+    for wind in WINDS
+    for swing in SWINGS
+]
+
+# Python's rounding, not JavaScript's (M3 Decision 4): round() halves to even, _one_decimal
+# halves up from the forecast's own digits, and :.1f halves to even on exact halves.
+HALVES = [
+    _day(feels_min=4.5, feels_max=4.5),
+    _day(feels_min=3.5, feels_max=5.5),
+    _day(feels_min=-4.5, feels_max=-4.5),
+    _day(feels_min=-3.5, feels_max=-2.5),
+    _day(feels_min=4.2, feels_max=8.7),
+    _day(feels_min=-8.7, feels_max=-4.2),
+    _day(feels_min=-0.1, feels_max=0.02),
+    _day(feels_min=0.05, feels_max=0.15),
+    _day(rain_chance=30, rain_mm=0.25),
+    _day(rain_chance=30, rain_mm=0.75),
+    _day(rain_chance=30, rain_mm=0.35),
+    _day(rain_chance=30, rain_mm=0.05),
+    _day(wind_max=12.5),
+    _day(wind_max=13.5),
+    _day(wind_max=39.5),
+]
+
+
+def _cases() -> list[DayWeather]:
+    return [*GRID, *HALVES, *get_forecast()]
+
+
+def test_the_grid_reaches_every_answer() -> None:
+    taken = {(s.question, b.name) for d in GRID for s in explain(d) for b in s.branches if b.taken}
+    every = {(s.question, b.name) for s in explain(_day()) for b in s.branches}
+    assert taken == every
+
+
+def test_suggest_is_the_same_in_javascript(js: MiniRacer) -> None:
+    days = _cases()
+    for day, answer in zip(days, _in_js(js, "suggest", days), strict=True):
+        assert answer == asdict(suggest(day)), day
+
+
+def test_explain_is_the_same_in_javascript(js: MiniRacer) -> None:
+    days = _cases()
+    for day, answer in zip(days, _in_js(js, "explain", days), strict=True):
+        assert answer == [asdict(step) for step in explain(day)], day
+
+
+@pytest.mark.parametrize(
+    ("day", "why", "readings"),
+    [
+        (
+            _day(feels_min=4.5, feels_max=4.5),
+            "Feels like 4°C.",
+            ["4.5°C, halfway between feels like 4°C", "0% chance, 0.0 mm", "0 km/h"],
+        ),
+        (
+            _day(feels_min=4.2, feels_max=8.7, rain_mm=0.25),
+            "Feels like 4 to 9°C.",
+            ["6.5°C, halfway between feels like 4 and 9°C", "0% chance, 0.2 mm", "0 km/h"],
+        ),
+    ],
+)
+def test_javascript_rounds_halves_as_python_does(
+    js: MiniRacer, day: DayWeather, why: str, readings: list[str]
+) -> None:
+    (outfit_js,) = _in_js(js, "suggest", [day])
+    (steps_js,) = _in_js(js, "explain", [day])
+    assert outfit_js["why"] == why
+    assert [step["reading"] for step in steps_js[:3]] == readings
