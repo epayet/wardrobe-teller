@@ -26,3 +26,10 @@ Publish the static edition to GitHub Pages, from the public repository, on every
 - all gates pass
 
 **No agent pushes or enables Pages: the owner does, once.**
+
+```yaml
+# --- runner ---
+result: done
+agent: lead
+attempts: 1
+```
