@@ -39,3 +39,10 @@ Put the rules' values in one file, `wardrobe/static/rules.json`, read by `wardro
 - all gates pass
 
 **Python's rounding, not JavaScript's: `round()` halves to even, so a port with `Math.round` is wrong.**
+
+```yaml
+# --- runner ---
+result: done
+agent: lead
+attempts: 1
+```
