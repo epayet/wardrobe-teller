@@ -1,6 +1,7 @@
 # Milestone M3: A static HTML and JavaScript edition of the app, hosted on GitHub Pages
 
-> **State:** ready · **Area:** product
+> **State:** done · **Area:** product
+> **Status: done.** Signed off by the owner on 2026-12-01. Base: git tag `m3-how-hard-would-it-be-to-start`. Report: [`.softfield/reviews/m3-how-hard-would-it-be-to.md`](../reviews/m3-how-hard-would-it-be-to.md).
 > Planted by the owner on 2026-11-20.
 
 ## Notes

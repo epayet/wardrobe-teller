@@ -1,5 +1,7 @@
 # M3 review: A static HTML and JavaScript edition of the app, hosted on GitHub Pages
 
+- **Status:** done, signed off by the owner on 2026-12-01.
+
 **Status:** reviewed (round 1): ready for your sign-off
 
 ### 1. What changed
