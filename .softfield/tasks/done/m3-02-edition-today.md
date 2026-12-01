@@ -32,3 +32,10 @@ The edition's today page, built as the worked example for the edition: `index.ht
 - all gates pass
 
 **The view gives texts and links only; the markup stays in `index.html`.**
+
+```yaml
+# --- runner ---
+result: done
+agent: lead
+attempts: 1
+```
