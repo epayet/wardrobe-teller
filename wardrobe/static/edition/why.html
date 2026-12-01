@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="../wardrobe/today.css">
 <link rel="stylesheet" href="../wardrobe/why.css">
 </head>
-<body>
+<body data-view="whyView">
 <div class="app">
   <header><span class="name">wardrobe-teller</span><span class="place">London</span></header>
 
@@ -21,12 +21,12 @@
   </nav>
 
   <main data-show="forecast" hidden>
-    <a class="back" href="/" data-href="backLink">&#8592; Back to the outfit</a>
+    <a class="back" href="index.html" data-href="backLink">&#8592; Back to the outfit</a>
     <p class="date" data-text="date"></p>
-    <p class="title" data-text="title"></p>
+    <p class="title">How it was chosen</p>
 
     <div class="path">
-      <template data-list="path"><span class="chip" data-text="name"></span></template>
+      <template data-list="path"><span class="arrow" data-show="sep">&#8594;</span><span class="chip" data-text="text"></span></template>
     </div>
 
     <ol class="tree">
@@ -37,11 +37,11 @@
           <p class="val" data-text="reading"></p>
           <ul class="br">
             <template data-list="branches">
-              <li data-show="taken">
+              <li data-show="taken" data-class="taken">
                 <div class="lab"><span data-text="name"></span> <small data-text="test"></small></div>
-                <p class="chg" data-text="changes"></p>
+                <p class="chg"><template data-list="says"><br data-show="sep"><span data-text="text"></span></template></p>
               </li>
-              <li data-show="!taken">
+              <li data-show="untaken">
                 <details>
                   <summary><span data-text="name"></span> <small data-text="test"></small></summary>
                   <div class="eff" data-text="gives"></div>

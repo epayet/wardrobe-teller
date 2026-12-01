@@ -378,5 +378,5 @@
     ];
   }
 
-  globalThis.Wardrobe = { parse, describe, suggest, explain };
+  globalThis.Wardrobe = { parse, describe, suggest, explain, pyRound };
 })();

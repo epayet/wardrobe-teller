@@ -20,15 +20,10 @@
     return `${WEEKDAYS[when.getUTCDay()]} ${date} ${MONTHS[month - 1]}`;
   }
 
-  // Python's round(): halves go to the even neighbour, as rules.js does.
-  function pyRound(x) {
-    const r = Math.round(x);
-    return r - x === 0.5 && r % 2 !== 0 ? r - 1 : r;
-  }
-
-  // str(round(x)): "-0" never shows, as Python's int has no negative zero.
+  // str(round(x)), with rules.js's Python rounding: "-0" never shows, as Python's int has no
+  // negative zero.
   function whole(x) {
-    return String(pyRound(x) + 0);
+    return String(Wardrobe.pyRound(x) + 0);
   }
 
   // str(x) for a Python float: 7.4 reads "7.4", 0 reads "0.0".
@@ -88,6 +83,19 @@
     };
   }
 
+  // Lines as a list a template draws one by one, with a separator (`sep`) before all but the
+  // first: the Django templates' arrows and <br>s, without markup in the view.
+  function lines(texts) {
+    return texts.map((text, i) => ({ text, sep: i > 0 }));
+  }
+
+  // What the taken answer says on the why page, as wardrobe/templates/wardrobe/why.html does:
+  // the step's changes, else the band's clothes on the first step, else "Nothing changes.".
+  function takenSays(rules, step, first, branch) {
+    if (step.changes.length) return step.changes;
+    return [first ? branch.gives : rules.gives.nothing];
+  }
+
   // The why page for `day` ("tomorrow", else today), from parsed days: mirrors `why` in
   // wardrobe/views.py, and tests/test_views.py checks the two agree.
   function whyView(rules, days, day, saved) {
@@ -98,44 +106,23 @@
     };
     const index = tomorrow ? 1 : 0;
     if (days.length <= index) {
-      return {
-        forecast: false,
-        missing: true,
-        message: "No forecast right now",
-        ...tabs,
-        todayTab: null,
-        tomorrowTab: null,
-        backLink: link("/", saved, tomorrow),
-        path: [],
-        steps: [],
-        coat: null,
-        top: null,
-        bottom: null,
-        shoes: null,
-        bring: null,
-        title: null,
-        date: null,
-      };
+      return { forecast: false, missing: true, ...tabs, todayTab: null, tomorrowTab: null };
     }
     const w = days[index];
     const outfit = Wardrobe.suggest(rules, w);
     const steps = Wardrobe.explain(rules, w);
-    const path = steps.flatMap((step) =>
-      step.branches.filter((b) => b.taken).map((b) => ({ name: b.name })),
-    );
-    const dot = steps.map((step, i) => String(i + 1));
+    const path = steps.flatMap((step) => step.branches.filter((b) => b.taken).map((b) => b.name));
     return {
       forecast: true,
       missing: false,
       ...tabs,
       todayTab: tomorrow ? null : "on",
       tomorrowTab: tomorrow ? "on" : null,
-      backLink: link("/", saved, tomorrow),
-      title: "How it was chosen",
+      backLink: link("index.html", saved, tomorrow),
       date: longDate(w.day),
-      path,
+      path: lines(path),
       steps: steps.map((step, i) => ({
-        dot: dot[i],
+        dot: String(i + 1),
         question: step.question,
         reading: step.reading,
         branches: step.branches.map((branch) => ({
@@ -143,10 +130,11 @@
           test: branch.test,
           gives: branch.gives,
           taken: branch.taken ? "taken" : null,
-          changes: step.changes ? step.changes.join("<br>") : null,
+          untaken: !branch.taken,
+          says: branch.taken ? lines(takenSays(rules, step, i === 0, branch)) : [],
         })),
       })),
-      coat: outfit.coat || null,
+      coat: outfit.coat,
       top: outfit.top,
       bottom: outfit.bottom,
       shoes: outfit.shoes,

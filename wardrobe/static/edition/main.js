@@ -63,7 +63,9 @@
   const params = new URLSearchParams(window.location.search);
   const saved = params.get("saved") === "1";
   const day = params.get("day") === "tomorrow" ? "tomorrow" : "today";
+  // Each page names its view on <body data-view>: todayView or whyView.
+  const view = document.body.dataset.view === "whyView" ? Views.whyView : Views.todayView;
   load(saved).then(({ rules, days }) => {
-    fill(document, Views.todayView(rules, days, day, saved));
+    fill(document, view(rules, days, day, saved));
   });
 })();

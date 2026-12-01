@@ -361,30 +361,28 @@ def test_the_edition_why_for_the_saved_forecast(js: MiniRacer) -> None:
     view = _why_view(js, "Wardrobe.parse(SAVED)", "today")
     assert view["forecast"] is True
     assert view["missing"] is False
-    assert view["title"] == "How it was chosen"
     assert view["date"] == "Thursday 19 November"
     assert view["todayTab"] == "on"
     assert view["tomorrowTab"] is None
-    assert view["backLink"] == "/"
-    assert len(view["path"]) == 4
-    assert [chip["name"] for chip in view["path"]] == [
-        "Cold",
-        "Rain likely",
-        "Calm",
-        "Steady",
+    assert view["backLink"] == "index.html"
+    assert view["path"] == [
+        {"text": "Cold", "sep": False},
+        {"text": "Rain likely", "sep": True},
+        {"text": "Calm", "sep": True},
+        {"text": "Steady", "sep": True},
     ]
-    assert len(view["steps"]) == 4
-    assert view["steps"][0]["question"] == "How warm does it feel?"
-    assert view["steps"][1]["question"] == "Will it rain?"
-    assert view["steps"][2]["question"] == "Is it windy?"
-    assert view["steps"][3]["question"] == "Will it warm up much?"
-    assert len(view["steps"][0]["branches"]) == 6
-    assert len(view["steps"][1]["branches"]) == 3
-    assert len(view["steps"][2]["branches"]) == 2
-    assert len(view["steps"][3]["branches"]) == 2
-    assert view["steps"][1]["branches"][0]["changes"] == (
-        "Shoes: Ankle boots \u2192 Waterproof boots<br>Bring: + Umbrella"
-    )
+    assert [step["question"] for step in view["steps"]] == [
+        "How warm does it feel?",
+        "Will it rain?",
+        "Is it windy?",
+        "Will it warm up much?",
+    ]
+    assert [step["dot"] for step in view["steps"]] == ["1", "2", "3", "4"]
+    assert [len(step["branches"]) for step in view["steps"]] == [6, 3, 2, 2]
+    assert view["steps"][1]["branches"][0]["says"] == [
+        {"text": "Shoes: Ankle boots \u2192 Waterproof boots", "sep": False},
+        {"text": "Bring: + Umbrella", "sep": True},
+    ]
     assert view["coat"] == "Wool coat"
     assert view["top"] == "Warm jumper over a long-sleeve top"
     assert view["bottom"] == "Trousers, or a wool skirt with thick tights"
@@ -400,7 +398,7 @@ def test_the_edition_why_untaken_answers(js: MiniRacer) -> None:
         mild["gives"]
         == "Light jacket \u00b7 Long-sleeve top \u00b7 Jeans or trousers \u00b7 Trainers or loafers"
     )
-    assert mild["taken"] is None
+    assert (mild["taken"], mild["untaken"], mild["says"]) == (None, True, [])
     assert mild["test"] == "14 to 19\u00b0C"
     step1 = view["steps"][1]
     possible = [b for b in step1["branches"] if b["name"] == "Rain possible"][0]
@@ -414,11 +412,53 @@ def test_the_edition_why_tomorrow(js: MiniRacer) -> None:
     view = _why_view(js, "Wardrobe.parse(SAVED)", "tomorrow")
     assert view["date"] == "Friday 20 November"
     assert (view["todayTab"], view["tomorrowTab"]) == (None, "on")
-    assert view["backLink"] == "/?day=tomorrow"
+    assert view["backLink"] == "index.html?day=tomorrow"
     assert view["tomorrowLink"] == "why.html?day=tomorrow"
     step1 = view["steps"][1]
     possible = [b for b in step1["branches"] if b["name"] == "Rain possible"][0]
-    assert possible["taken"] == "taken"
+    assert (possible["taken"], possible["untaken"]) == ("taken", False)
+
+
+def test_the_edition_why_taken_answer_with_no_change_says_what_django_says(js: MiniRacer) -> None:
+    """Tomorrow: Cold, Rain possible, Calm, Steady. With no change, the first step's answer
+    gives the band's clothes and the others "Nothing changes.", as the Django template does."""
+    steps = _why_view(js, "Wardrobe.parse(SAVED)", "tomorrow")["steps"]
+    says = [[b["says"] for b in step["branches"] if b["taken"]] for step in steps]
+    assert says == [
+        [
+            [
+                {
+                    "text": "Wool coat · Warm jumper over a long-sleeve top"
+                    " · Trousers, or a wool skirt with thick tights"
+                    " · Ankle boots · Scarf",
+                    "sep": False,
+                }
+            ]
+        ],
+        [[{"text": "Bring: + A small umbrella, just in case", "sep": False}]],
+        [[{"text": "Nothing changes.", "sep": False}]],
+        [[{"text": "Nothing changes.", "sep": False}]],
+    ]
+
+
+@pytest.mark.parametrize("day", ["today", "tomorrow"])
+def test_the_edition_why_shows_what_the_django_page_shows(
+    client: Client, js: MiniRacer, day: str
+) -> None:
+    context = client.get(f"/why?day={day}").context
+    view = _why_view(js, "Wardrobe.parse(SAVED)", day)
+    for step, js_step in zip(context["steps"], view["steps"], strict=True):
+        assert (js_step["question"], js_step["reading"]) == (step.question, step.reading)
+        for branch, js_branch in zip(step.branches, js_step["branches"], strict=True):
+            assert (js_branch["name"], js_branch["test"], js_branch["gives"]) == (
+                branch.name,
+                branch.test,
+                branch.gives,
+            )
+            assert js_branch["taken"] == ("taken" if branch.taken else None)
+    for name in ["coat", "top", "bottom", "shoes"]:
+        assert view[name] == context[name], name
+    assert view["bring"] == " · ".join(context["bring"])
 
 
 def test_the_edition_why_links_keep_saved(js: MiniRacer) -> None:
@@ -428,8 +468,8 @@ def test_the_edition_why_links_keep_saved(js: MiniRacer) -> None:
     assert today["tomorrowLink"] == "why.html?saved=1&day=tomorrow"
     assert tomorrow["todayLink"] == "why.html?saved=1"
     assert tomorrow["tomorrowLink"] == "why.html?saved=1&day=tomorrow"
-    assert today["backLink"] == "/?saved=1"
-    assert tomorrow["backLink"] == "/?saved=1&day=tomorrow"
+    assert today["backLink"] == "index.html?saved=1"
+    assert tomorrow["backLink"] == "index.html?saved=1&day=tomorrow"
 
 
 @pytest.mark.parametrize("day", ["today", "anything-else"])
@@ -443,26 +483,14 @@ def test_the_edition_why_anything_but_tomorrow_is_today(js: MiniRacer, day: str)
 )
 def test_the_edition_why_with_no_forecast(js: MiniRacer, days: str, day: str) -> None:
     view = _why_view(js, days, day, saved=True)
-    assert view["forecast"] is False
-    assert view["missing"] is True
-    assert view["message"] == "No forecast right now"
-    assert view["todayLink"] == "why.html?saved=1"
-    assert view["tomorrowLink"] == "why.html?saved=1&day=tomorrow"
-    assert view["todayTab"] is None
-    assert view["tomorrowTab"] is None
-    assert view["path"] == []
-    assert view["steps"] == []
-    assert view["coat"] is None
-    assert view["top"] is None
-    assert view["bottom"] is None
-    assert view["shoes"] is None
-    assert view["bring"] is None
-    assert view["title"] is None
-    assert view["date"] is None
-    if day == "today":
-        assert view["backLink"] == "/?saved=1"
-    else:
-        assert view["backLink"] == "/?saved=1&day=tomorrow"
+    assert view == {
+        "forecast": False,
+        "missing": True,
+        "todayLink": "why.html?saved=1",
+        "tomorrowLink": "why.html?saved=1&day=tomorrow",
+        "todayTab": None,
+        "tomorrowTab": None,
+    }
 
 
 def _served(client: Client, path: str) -> str:
@@ -492,6 +520,7 @@ def test_the_edition_today_page_is_served_with_no_inline_script(client: Client) 
 
 def test_the_edition_today_page_has_the_django_pages_slots(client: Client) -> None:
     html = _served(client, "/static/edition/index.html")
+    assert '<body data-view="todayView">' in html
     for name in ["date", "description", "coat", "top", "bottom", "shoes", "bring", "why"]:
         assert f'data-text="{name}"' in html, name
     for name in ["todayLink", "tomorrowLink", "whyLink"]:
@@ -507,6 +536,8 @@ def test_the_edition_script_fills_in_text_only(client: Client) -> None:
     assert "outerHTML" not in main
     assert "insertAdjacentHTML" not in main
     assert "textContent" in main
+    # Each page's own view, by its <body data-view> (bug: why.html drew todayView).
+    assert 'dataset.view === "whyView" ? Views.whyView : Views.todayView' in main
 
 
 def test_the_edition_why_page_is_served_with_no_inline_script(client: Client) -> None:
@@ -528,13 +559,16 @@ def test_the_edition_why_page_is_served_with_no_inline_script(client: Client) ->
 
 def test_the_edition_why_page_has_the_django_pages_slots(client: Client) -> None:
     html = _served(client, "/static/edition/why.html")
-    for name in ["date", "title", "coat", "top", "bottom", "shoes", "bring"]:
+    assert '<body data-view="whyView">' in html
+    for name in ["date", "coat", "top", "bottom", "shoes", "bring", "question", "reading", "gives"]:
         assert f'data-text="{name}"' in html, name
     for name in ["todayLink", "tomorrowLink", "backLink"]:
         assert f'data-href="{name}"' in html, name
-    assert '<template data-list="path">' in html
-    assert '<template data-list="steps">' in html
-    assert '<template data-list="branches">' in html
+    for name in ["path", "steps", "branches", "says"]:
+        assert f'<template data-list="{name}">' in html, name
+    # Every data-show names a key the view gives (bug: "!taken" never showed an answer).
+    shows = set(re.findall(r'data-show="([^"]*)"', html))
+    assert shows == {"forecast", "missing", "sep", "taken", "untaken", "coat", "bring"}
     assert "No forecast right now" in html
     assert "Weather data by Open-Meteo.com" in html
     assert "How it was chosen" in html
