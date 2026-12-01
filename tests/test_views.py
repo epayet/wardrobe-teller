@@ -1,7 +1,16 @@
+import json
 import re
+from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
+import pytest
 from django.test import Client
+from py_mini_racer import MiniRacer
+
+from wardrobe import weather
+
+EDITION = Path(__file__).parent.parent / "wardrobe" / "static" / "edition"
 
 
 def test_the_home_page_shows_weather_and_outfit(client: Client) -> None:
@@ -200,3 +209,191 @@ def test_why_page_no_forecast(client: Client) -> None:
     assert response.status_code == 200
     assert b"No forecast right now" in response.content
     assert b"Cold" not in response.content
+
+
+# ---------------------------------------------------------------------------
+# The static edition's today page (ADR 01 items 5 to 7, M3 Decisions 5 and 6)
+# ---------------------------------------------------------------------------
+
+
+def _today_view(js: MiniRacer, days: str, day: str, saved: bool = False) -> dict[str, Any]:
+    """``Views.todayView(RULES, <days>, day, saved)`` as plain data; ``days`` is JavaScript."""
+    answer = js.eval(
+        f"JSON.stringify(Views.todayView(RULES, {days}, {json.dumps(day)}, {json.dumps(saved)}))"
+    )
+    assert isinstance(answer, str)
+    view: dict[str, Any] = json.loads(answer)
+    return view
+
+
+def test_the_edition_today_for_the_saved_forecast(js: MiniRacer) -> None:
+    view = _today_view(js, "Wardrobe.parse(SAVED)", "today")
+    assert view == {
+        "forecast": True,
+        "missing": False,
+        "todayLink": "index.html",
+        "tomorrowLink": "index.html?day=tomorrow",
+        "todayTab": "on",
+        "tomorrowTab": None,
+        "date": "Thursday 19 November",
+        "description": "Rain",
+        "tempMin": "6",
+        "tempMax": "10",
+        "feelsMin": "4",
+        "feelsMax": "9",
+        "rainChance": "100",
+        "rainMm": "7.4",
+        "rainClass": "wet",
+        "wind": "12",
+        "coat": "Wool coat",
+        "top": "Warm jumper over a long-sleeve top",
+        "bottom": "Trousers, or a wool skirt with thick tights",
+        "shoes": "Waterproof boots",
+        "bring": "Umbrella · Scarf",
+        "why": "Feels like 4 to 9°C, and rain is likely.",
+        "whyLink": "why.html",
+        "chips": [{"name": "Cold"}, {"name": "Rain likely"}, {"name": "Calm"}, {"name": "Steady"}],
+    }
+
+
+def test_the_edition_tomorrow_for_the_saved_forecast(js: MiniRacer) -> None:
+    view = _today_view(js, "Wardrobe.parse(SAVED)", "tomorrow")
+    assert view["date"] == "Friday 20 November"
+    assert (view["todayTab"], view["tomorrowTab"]) == (None, "on")
+    assert view["whyLink"] == "why.html?day=tomorrow"
+    assert view["rainClass"] is None
+    assert view["rainMm"] == "0.1"
+
+
+def test_the_edition_links_keep_saved(js: MiniRacer) -> None:
+    today = _today_view(js, "Wardrobe.parse(SAVED)", "today", saved=True)
+    tomorrow = _today_view(js, "Wardrobe.parse(SAVED)", "tomorrow", saved=True)
+    for view in (today, tomorrow):
+        assert view["todayLink"] == "index.html?saved=1"
+        assert view["tomorrowLink"] == "index.html?saved=1&day=tomorrow"
+    assert today["whyLink"] == "why.html?saved=1"
+    assert tomorrow["whyLink"] == "why.html?saved=1&day=tomorrow"
+
+
+@pytest.mark.parametrize("day", ["today", "anything-else"])
+def test_the_edition_anything_but_tomorrow_is_today(js: MiniRacer, day: str) -> None:
+    assert _today_view(js, "Wardrobe.parse(SAVED)", day)["date"] == "Thursday 19 November"
+
+
+@pytest.mark.parametrize(
+    ("days", "day"),
+    [("[]", "today"), ("[]", "tomorrow"), ("Wardrobe.parse(SAVED).slice(0, 1)", "tomorrow")],
+)
+def test_the_edition_with_no_forecast(js: MiniRacer, days: str, day: str) -> None:
+    view = _today_view(js, days, day, saved=True)
+    assert view == {
+        "forecast": False,
+        "missing": True,
+        "todayLink": "index.html?saved=1",
+        "tomorrowLink": "index.html?saved=1&day=tomorrow",
+        "todayTab": None,
+        "tomorrowTab": None,
+    }
+
+
+@pytest.mark.parametrize("day", ["today", "tomorrow"])
+def test_the_edition_shows_what_the_django_page_shows(
+    client: Client, js: MiniRacer, day: str
+) -> None:
+    context = client.get(f"/?day={day}").context
+    view = _today_view(js, "Wardrobe.parse(SAVED)", day)
+    when = context["day"]
+    assert view["date"] == f"{when:%A} {when.day} {when:%B}"
+    for name, key in [
+        ("description", "description"),
+        ("tempMin", "temp_min"),
+        ("tempMax", "temp_max"),
+        ("feelsMin", "feels_min"),
+        ("feelsMax", "feels_max"),
+        ("rainChance", "rain_chance"),
+        ("rainMm", "rain_mm"),
+        ("wind", "wind"),
+        ("top", "top"),
+        ("bottom", "bottom"),
+        ("shoes", "shoes"),
+        ("why", "why"),
+    ]:
+        assert view[name] == str(context[key]), name
+    assert view["coat"] == context["coat"]
+    assert view["bring"] == " · ".join(context["bring"])
+    assert view["rainClass"] == ("wet" if context["rain_likely"] else None)
+    assert [chip["name"] for chip in view["chips"]] == context["why_path"]
+
+
+def test_the_edition_writes_numbers_as_python_does(js: MiniRacer) -> None:
+    day = {
+        "day": "2026-12-05",
+        "code": 0,
+        "tempMin": -0.4,
+        "tempMax": 5.5,
+        "feelsMin": 24.5,
+        "feelsMax": 25.5,
+        "rainMm": 0,
+        "rainChance": 0,
+        "windMax": 12.5,
+    }
+    view = _today_view(js, json.dumps([day]), "today")
+    assert view["date"] == "Saturday 5 December"
+    assert (view["tempMin"], view["tempMax"]) == ("0", "6")
+    assert (view["feelsMin"], view["feelsMax"]) == ("24", "26")
+    assert view["rainMm"] == "0.0"
+    assert view["wind"] == "12"
+    assert view["rainClass"] is None
+    assert (view["coat"], view["bring"]) == (None, None)
+
+
+def _served(client: Client, path: str) -> str:
+    response = client.get(path)
+    assert response.status_code == 200
+    body = b"".join(response.streaming_content)  # type: ignore[attr-defined]
+    response.close()
+    return body.decode()
+
+
+def test_the_edition_today_page_is_served_with_no_inline_script(client: Client) -> None:
+    html = _served(client, "/static/edition/index.html")
+    assert re.findall(r"<script[^>]*>", html) == [
+        '<script src="rules.js">',
+        '<script src="views.js">',
+        '<script src="main.js">',
+    ]
+    assert not re.search(r"<script[^>]*>[^<]", html)
+    assert not re.search(r"\son\w+=", html)
+    assert (
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'self\';'
+        " connect-src 'self' https://api.open-meteo.com\">"
+    ) in html
+    assert 'href="../wardrobe/today.css"' in html
+    assert 'href="../wardrobe/why.css"' in html
+
+
+def test_the_edition_today_page_has_the_django_pages_slots(client: Client) -> None:
+    html = _served(client, "/static/edition/index.html")
+    for name in ["date", "description", "coat", "top", "bottom", "shoes", "bring", "why"]:
+        assert f'data-text="{name}"' in html, name
+    for name in ["todayLink", "tomorrowLink", "whyLink"]:
+        assert f'data-href="{name}"' in html, name
+    assert '<template data-list="chips">' in html
+    assert "No forecast right now" in html
+    assert "Weather data by Open-Meteo.com" in html
+
+
+def test_the_edition_script_fills_in_text_only(client: Client) -> None:
+    main = _served(client, "/static/edition/main.js")
+    assert "innerHTML" not in main
+    assert "outerHTML" not in main
+    assert "insertAdjacentHTML" not in main
+    assert "textContent" in main
+
+
+def test_the_edition_asks_open_meteo_as_the_django_app_does() -> None:
+    main = (EDITION / "main.js").read_text(encoding="utf-8")
+    assert json.dumps(weather.URL) in main
+    assert 'redirect: "error"' in main
+    assert '"saved-forecast.json"' in main
+    assert '"../rules.json"' in main
